@@ -163,6 +163,27 @@ def add_pasta_bundle(prefix: str, origin, material, count: int = 8) -> list:
     return strands
 
 
+def add_cooked_pasta(prefix: str, origin, material, count: int = 8) -> list:
+    """Soft cooked strands built from two bent cylinders. Cheap, no curves."""
+    pieces = []
+    for index in range(count):
+        angle = index * (math.tau / count)
+        x = origin[0] + math.cos(angle) * 0.035
+        y = origin[1] + math.sin(angle) * 0.028
+        first = add_cylinder(f"{prefix}{index}a", (x, y, origin[2]), 0.010, 0.12, material)
+        first.rotation_euler = Euler((math.radians(74), math.radians(10), angle))
+        second = add_cylinder(
+            f"{prefix}{index}b",
+            (x + math.cos(angle + 0.7) * 0.045, y + math.sin(angle + 0.7) * 0.03, origin[2] + 0.012),
+            0.010,
+            0.11,
+            material,
+        )
+        second.rotation_euler = Euler((math.radians(58), math.radians(-16), angle + 0.7))
+        pieces.extend((first, second))
+    return pieces
+
+
 def add_boil_pasta(prefix: str, origin, material, count: int = 7, segments: int = 3) -> tuple[list, list]:
     strands = []
     objects = []
@@ -451,7 +472,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "pan_in": mat("pan_in", (0.46, 0.47, 0.50), 0.22),
         "water": mat("water", (0.28, 0.62, 0.88), 0.06),
         "pasta": mat("pasta", (0.92, 0.76, 0.28), 0.42),
-        "pasta_cooked": mat("pasta_cooked", (0.93, 0.84, 0.52), 0.28),
+        "pasta_cooked": mat("pasta_cooked", (0.94, 0.82, 0.42), 0.16),
         "butter": mat("butter", (0.98, 0.84, 0.16), 0.32),
         "butter_pan": mat("butter_pan", (0.95, 0.84, 0.32), 0.42),
         "wrapper": mat("wrapper", (0.86, 0.78, 0.42)),
@@ -544,9 +565,9 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         slice_obj.scale = (1.7, 1.15, 0.38)
         garlic_slices.append(slice_obj)
     garlic = garlic_slices[0]
-    pasta_in_pan = add_pasta_bundle("PastaPan", (0.78, 1.52, 1.14), colors["pasta_cooked"], 9)
+    pasta_in_pan = add_cooked_pasta("PastaPan", (0.78, 1.52, 1.145), colors["pasta_cooked"], 8)
     plate = add_cylinder("Plate", (-0.7, 1.45, 0.96), 0.22, 0.03, colors["plate"])
-    plated = add_pasta_bundle("PlatedPasta", (-0.7, 1.45, 1.06), colors["pasta_cooked"], 10)
+    plated = add_cooked_pasta("PlatedPasta", (-0.7, 1.45, 1.07), colors["pasta_cooked"], 9)
     parsley = add_uv_sphere("ParsleyBit", (-0.7, 1.45, 1.12), 0.045, colors["parsley"])
     plated_garlic = []
     for index in range(5):
@@ -909,7 +930,7 @@ def hide_all_food(scene_objs: dict) -> None:
     reset_principled(materials["butter_pan"], (0.95, 0.84, 0.32), 0.42)
     reset_principled(materials["garlic_pan"], (0.98, 0.96, 0.88), 0.42)
     reset_principled(materials["pasta"], (0.90, 0.78, 0.38), 0.48)
-    reset_principled(materials["pasta_cooked"], (0.93, 0.84, 0.52), 0.28)
+    reset_principled(materials["pasta_cooked"], (0.94, 0.82, 0.42), 0.16)
     show(scene_objs["butter"], False)
     scene_objs["butter"].scale = Vector(scene_objs["butter_rest_scale"])
     show(scene_objs["butter_puddle"], False)
@@ -1609,14 +1630,14 @@ def animate_shot(
         )
         keyframe_principled(materials["butter_pan"], 1, color=(0.99, 0.78, 0.16), roughness=0.06)
         keyframe_principled(materials["garlic_pan"], 1, color=(0.90, 0.74, 0.30), roughness=0.28)
-        keyframe_principled(materials["pasta_cooked"], 1, color=(0.93, 0.84, 0.52), roughness=0.22)
+        keyframe_principled(materials["pasta_cooked"], 1, color=(0.94, 0.82, 0.42), roughness=0.12)
         show_group(scene_objs["garlic_slices"], True)
         show_group(scene_objs["pasta_in_pan"], True)
         keyframe(scene_objs["pan"], 1, rotation=(0, 0, 0))
-        keyframe(scene_objs["pan"], frames // 3, rotation=(math.radians(-8), math.radians(14), 0))
-        keyframe(scene_objs["pan"], (frames * 2) // 3, rotation=(math.radians(6), math.radians(-12), 0))
+        keyframe(scene_objs["pan"], frames // 3, rotation=(math.radians(-6), math.radians(10), 0))
+        keyframe(scene_objs["pan"], (frames * 2) // 3, rotation=(math.radians(5), math.radians(-8), 0))
         keyframe(scene_objs["pan"], frames, rotation=(0, 0, 0))
-        animate_bob(scene_objs["pasta_in_pan"], frames, 0.035)
+        animate_bob(scene_objs["pasta_in_pan"], frames, 0.028)
         animate_rise(scene_objs["steam"][:6], frames, (0.78, 1.52, 1.18), 0.22)
     elif action == "plate_and_taste":
         show_burners(scene_objs, False, False)
