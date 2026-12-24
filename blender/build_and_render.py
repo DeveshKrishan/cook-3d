@@ -1672,8 +1672,8 @@ def animate_shot(
         keyframe(nico, 1, location=(-0.15, 0.38, 0.0), rotation=(0, 0, math.radians(-3)))
         keyframe(nico, frames // 3, location=(-0.15, 0.22, 0.02), rotation=(0, 0, 0))
         keyframe(nico, frames, location=(-0.15, 0.20, 0.0), rotation=(0, 0, math.radians(3)))
-        keyframe(arm_l, 1, rotation=(math.radians(-28), 0, math.radians(10)))
-        keyframe(arm_r, 1, rotation=(math.radians(-28), 0, math.radians(-10)))
+        keyframe(arm_l, 1, rotation=(math.radians(-132), 0, math.radians(28)))
+        keyframe(arm_r, 1, rotation=(math.radians(-132), 0, math.radians(-28)))
         keyframe(arm_l, frames // 3, rotation=(math.radians(-142), 0, math.radians(34)))
         keyframe(arm_r, frames // 3, rotation=(math.radians(-142), 0, math.radians(-34)))
         keyframe(arm_l, (frames * 2) // 3, rotation=(math.radians(-136), 0, math.radians(30)))
@@ -1683,8 +1683,8 @@ def animate_shot(
         plate_tilt = (math.radians(78), 0, 0)
         plate_a = scene_objs["vote_a"]["plate"]
         plate_b = scene_objs["vote_b"]["plate"]
-        keyframe(plate_a, 1, location=(-0.40, -0.28, 0.88), rotation=plate_tilt)
-        keyframe(plate_b, 1, location=(0.32, -0.30, 0.88), rotation=plate_tilt)
+        keyframe(plate_a, 1, location=(-0.44, -0.46, 1.28), rotation=plate_tilt)
+        keyframe(plate_b, 1, location=(0.40, -0.44, 1.28), rotation=plate_tilt)
         keyframe(plate_a, frames // 3, location=(-0.46, -0.50, 1.34), rotation=plate_tilt)
         keyframe(plate_b, frames // 3, location=(0.42, -0.48, 1.34), rotation=plate_tilt)
         keyframe(plate_a, (frames * 2) // 3, location=(-0.44, -0.48, 1.38), rotation=plate_tilt)
