@@ -389,8 +389,10 @@ def add_gas_burner(prefix: str, origin, colors: dict) -> dict:
 
 
 def build_taste_props(colors: dict) -> dict:
-    hand_r = add_cube("TasteHandR", (-0.02, 0.92, 1.08), (0.028, 0.042, 0.022), colors["skin"])
-    hand_l = add_cube("TasteHandL", (-0.28, 0.92, 1.08), (0.028, 0.042, 0.022), colors["skin"])
+    hand_r = add_uv_sphere("TasteHandR", (-0.02, 0.92, 1.08), 0.042, colors["skin"])
+    hand_r.scale = (0.85, 1.15, 0.7)
+    hand_l = add_uv_sphere("TasteHandL", (-0.28, 0.92, 1.08), 0.042, colors["skin"])
+    hand_l.scale = (0.85, 1.15, 0.7)
     fork_handle = add_cube("ForkHandle", (0.02, 0.98, 1.10), (0.012, 0.11, 0.008), colors["metal"])
     fork_neck = add_cube("ForkNeck", (0.02, 1.10, 1.10), (0.018, 0.02, 0.008), colors["metal"])
     fork_tines = []
@@ -568,12 +570,21 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     pasta_in_pan = add_cooked_pasta("PastaPan", (0.78, 1.52, 1.145), colors["pasta_cooked"], 8)
     plate = add_cylinder("Plate", (-0.7, 1.45, 0.96), 0.22, 0.03, colors["plate"])
     plated = add_cooked_pasta("PlatedPasta", (-0.7, 1.45, 1.07), colors["pasta_cooked"], 9)
-    parsley = add_uv_sphere("ParsleyBit", (-0.7, 1.45, 1.12), 0.045, colors["parsley"])
+    parsley = add_uv_sphere("ParsleyBit", (-0.7, 1.45, 1.12), 0.018, colors["parsley"])
+    parsley.scale = (1.3, 0.55, 0.7)
+    plated_parsley = [parsley]
+    for index, (dx, dy) in enumerate(
+        ((-0.06, 0.03), (0.05, 0.04), (-0.03, -0.05), (0.07, -0.02), (0.01, 0.06), (-0.08, -0.01), (0.03, -0.06))
+    ):
+        fleck = add_uv_sphere(f"PlatedParsley{index}", (-0.7 + dx, 1.45 + dy, 1.125), 0.014, colors["parsley"])
+        fleck.scale = (1.4, 0.5, 0.65)
+        plated_parsley.append(fleck)
+        parent(fleck, plate)
     plated_garlic = []
-    for index in range(5):
+    for index in range(6):
         bit = add_uv_sphere(
             f"PlatedGarlic{index}",
-            (-0.78 + index * 0.035, 1.42, 1.10),
+            (-0.80 + index * 0.038, 1.41 + (index % 2) * 0.03, 1.118),
             0.022,
             colors["garlic_pan"],
         )
@@ -870,6 +881,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "plated": plated,
         "plated_garlic": plated_garlic,
         "parsley": parsley,
+        "plated_parsley": plated_parsley,
         "ingredients": ingredients,
         "ingredient_rest": ingredient_rest,
         "ingredient_groups": ingredient_groups,
@@ -899,7 +911,7 @@ CAMERAS = {
     "stove_close": {"location": (0.35, 0.22, 1.88), "target": (0.35, 1.55, 1.24), "lens": 34},
     "pan_close": {"location": (0.78, 0.42, 1.78), "target": (0.78, 1.52, 1.12), "lens": 36},
     "plate_hero": {"location": (-0.70, 0.10, 2.18), "target": (-0.70, 1.45, 1.02), "lens": 30},
-    "chef_pov": {"location": (-0.15, 0.62, 2.08), "target": (-0.15, 1.24, 1.00), "lens": 32},
+    "chef_pov": {"location": (-0.15, 0.42, 1.96), "target": (-0.15, 1.24, 1.04), "lens": 32},
     "vote_present": {"location": (-0.15, -3.95, 1.50), "target": (-0.15, -0.18, 1.18), "lens": 30},
 }
 
@@ -961,6 +973,7 @@ def hide_all_food(scene_objs: dict) -> None:
         obj.rotation_euler = Euler(rotation)
         obj.scale = Vector(scale)
     show(scene_objs["parsley"], False)
+    show_group(scene_objs.get("plated_parsley", []), False)
     for obj in scene_objs["ingredients"]:
         show(obj, False)
         location, scale = scene_objs["ingredient_rest"][obj.name]
@@ -1339,7 +1352,9 @@ def animate_taste_pov(scene_objs: dict, frames: int, dish: str | None) -> None:
     show(plate, True)
     show_group(scene_objs["plated"], True)
     show_group(scene_objs["plated_garlic"], True)
-    show(scene_objs["parsley"], True)
+    show_group(scene_objs["plated_parsley"], True)
+    keyframe_principled(scene_objs["materials"]["garlic_pan"], 1, color=(0.90, 0.74, 0.30), roughness=0.28)
+    keyframe_principled(scene_objs["materials"]["pasta_cooked"], 1, color=(0.94, 0.82, 0.42), roughness=0.12)
     show(taste["hand_r"], True)
     show(taste["hand_l"], True)
     show(taste["napkin"], True)
@@ -1398,7 +1413,7 @@ def animate_taste_pov(scene_objs: dict, frames: int, dish: str | None) -> None:
         keyframe_visible(obj, min(frames, bite_frame + 2), False)
 
     napkin_low = (-0.30, 0.96, 1.04)
-    napkin_face = (-0.16, 0.92, 1.34)
+    napkin_face = (-0.15, 0.98, 1.30)
     keyframe(taste["hand_l"], 1, location=(-0.30, 0.92, 1.04), rotation=(math.radians(16), 0, math.radians(10)))
     keyframe(taste["napkin"], 1, location=napkin_low, rotation=(math.radians(8), 0, math.radians(12)))
     keyframe(taste["hand_l"], bite_frame, location=(-0.30, 0.94, 1.06))
