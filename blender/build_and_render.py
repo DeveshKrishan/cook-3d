@@ -1531,7 +1531,7 @@ def animate_shot(
         keyframe_principled(materials["butter_pan"], 1, color=(0.98, 0.80, 0.22), roughness=0.12)
         show_group(scene_objs["garlic_slices"], True)
         keyframe_principled(materials["garlic_pan"], 1, color=(0.93, 0.90, 0.78), roughness=0.55)
-            keyframe_principled(materials["garlic_pan"], frames, color=(0.93, 0.76, 0.32), roughness=0.30)
+        keyframe_principled(materials["garlic_pan"], frames, color=(0.93, 0.76, 0.32), roughness=0.30)
         for index, slice_obj in enumerate(scene_objs["garlic_slices"]):
             angle = index * (math.tau / len(scene_objs["garlic_slices"]))
             start = (0.78 + math.cos(angle) * 0.06, 1.52 + math.sin(angle) * 0.05, 1.11)
