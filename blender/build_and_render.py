@@ -456,7 +456,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "butter_pan": mat("butter_pan", (0.95, 0.84, 0.32), 0.42),
         "wrapper": mat("wrapper", (0.86, 0.78, 0.42)),
         "garlic": mat("garlic", (0.96, 0.88, 0.58), 0.48),
-        "garlic_pan": mat("garlic_pan", (0.93, 0.90, 0.78), 0.55),
+        "garlic_pan": mat("garlic_pan", (0.98, 0.96, 0.88), 0.42),
         "foam": mat("foam", (0.98, 0.94, 0.78), 0.18),
         "parsley": mat("parsley", (0.22, 0.55, 0.24)),
         "salt": mat("salt", (0.92, 0.92, 0.94)),
@@ -537,11 +537,11 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     for index in range(9):
         slice_obj = add_uv_sphere(
             f"GarlicSlice{index}",
-            (0.68 + (index % 5) * 0.035, 1.47 + (index % 3) * 0.03, 1.11),
-            0.028,
+            (0.68 + (index % 5) * 0.038, 1.46 + (index % 3) * 0.032, 1.125),
+            0.036,
             colors["garlic_pan"],
         )
-        slice_obj.scale = (1.55, 0.95, 0.32)
+        slice_obj.scale = (1.7, 1.15, 0.38)
         garlic_slices.append(slice_obj)
     garlic = garlic_slices[0]
     pasta_in_pan = add_pasta_bundle("PastaPan", (0.78, 1.52, 1.14), colors["pasta_cooked"], 9)
@@ -553,10 +553,10 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         bit = add_uv_sphere(
             f"PlatedGarlic{index}",
             (-0.78 + index * 0.035, 1.42, 1.10),
-            0.014,
+            0.022,
             colors["garlic_pan"],
         )
-        bit.scale = (1.25, 0.7, 0.22)
+        bit.scale = (1.35, 0.85, 0.28)
         plated_garlic.append(bit)
         parent(bit, plate)
     for obj in plated:
@@ -837,7 +837,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "butter_puddle_rest_scale": tuple(butter_puddle.scale),
         "garlic": garlic,
         "garlic_slices": garlic_slices,
-        "garlic_slice_scale": (1.55, 0.95, 0.32),
+        "garlic_slice_scale": (1.7, 1.15, 0.38),
         "knife": knife_blade,
         "knife_handle": knife_handle,
         "knife_tip": knife_tip,
@@ -876,7 +876,7 @@ CAMERAS = {
     "ingredients_table": {"location": (-0.50, 0.18, 1.72), "target": (-0.50, 1.42, 1.10), "lens": 36},
     "board_chop": {"location": (-0.50, 0.78, 1.48), "target": (-0.56, 1.41, 1.06), "lens": 38},
     "stove_close": {"location": (0.35, 0.22, 1.88), "target": (0.35, 1.55, 1.24), "lens": 34},
-    "pan_close": {"location": (0.78, 0.28, 1.86), "target": (0.78, 1.52, 1.10), "lens": 34},
+    "pan_close": {"location": (0.78, 0.42, 1.78), "target": (0.78, 1.52, 1.12), "lens": 36},
     "plate_hero": {"location": (-0.70, 0.10, 2.18), "target": (-0.70, 1.45, 1.02), "lens": 30},
     "chef_pov": {"location": (-0.15, 0.62, 2.08), "target": (-0.15, 1.24, 1.00), "lens": 32},
     "vote_present": {"location": (-0.15, -3.95, 1.50), "target": (-0.15, -0.18, 1.18), "lens": 30},
@@ -907,7 +907,7 @@ def vote_objects(vote_plate: dict) -> list:
 def hide_all_food(scene_objs: dict) -> None:
     materials = scene_objs["materials"]
     reset_principled(materials["butter_pan"], (0.95, 0.84, 0.32), 0.42)
-    reset_principled(materials["garlic_pan"], (0.93, 0.90, 0.78), 0.55)
+    reset_principled(materials["garlic_pan"], (0.98, 0.96, 0.88), 0.42)
     reset_principled(materials["pasta"], (0.90, 0.78, 0.38), 0.48)
     reset_principled(materials["pasta_cooked"], (0.93, 0.84, 0.52), 0.28)
     show(scene_objs["butter"], False)
@@ -1584,12 +1584,12 @@ def animate_shot(
         )
         keyframe_principled(materials["butter_pan"], 1, color=(0.99, 0.78, 0.16), roughness=0.06)
         show_group(scene_objs["garlic_slices"], True)
-        keyframe_principled(materials["garlic_pan"], 1, color=(0.93, 0.90, 0.78), roughness=0.55)
-        keyframe_principled(materials["garlic_pan"], frames, color=(0.93, 0.76, 0.32), roughness=0.30)
+        keyframe_principled(materials["garlic_pan"], 1, color=(0.98, 0.96, 0.88), roughness=0.42)
+        keyframe_principled(materials["garlic_pan"], frames, color=(0.90, 0.74, 0.30), roughness=0.28)
         for index, slice_obj in enumerate(scene_objs["garlic_slices"]):
             angle = index * (math.tau / len(scene_objs["garlic_slices"]))
-            start = (0.78 + math.cos(angle) * 0.06, 1.52 + math.sin(angle) * 0.05, 1.11)
-            end = (0.78 + math.cos(angle + 1.4) * 0.07, 1.52 + math.sin(angle + 1.4) * 0.05, 1.12)
+            start = (0.78 + math.cos(angle) * 0.07, 1.52 + math.sin(angle) * 0.055, 1.128)
+            end = (0.78 + math.cos(angle + 1.4) * 0.08, 1.52 + math.sin(angle + 1.4) * 0.055, 1.132)
             keyframe(slice_obj, 1, location=start, rotation=(0, 0, angle))
             keyframe(slice_obj, frames, location=end, rotation=(0, 0, angle + 1.8))
         animate_flicker(scene_objs["sizzle"], frames, (0.78, 1.52, 1.13), 0.09)
@@ -1608,7 +1608,7 @@ def animate_shot(
             (puddle_rest[0] * 2.15, puddle_rest[1] * 1.90, puddle_rest[2] * 0.35)
         )
         keyframe_principled(materials["butter_pan"], 1, color=(0.99, 0.78, 0.16), roughness=0.06)
-        keyframe_principled(materials["garlic_pan"], 1, color=(0.93, 0.76, 0.32), roughness=0.30)
+        keyframe_principled(materials["garlic_pan"], 1, color=(0.90, 0.74, 0.30), roughness=0.28)
         keyframe_principled(materials["pasta_cooked"], 1, color=(0.93, 0.84, 0.52), roughness=0.22)
         show_group(scene_objs["garlic_slices"], True)
         show_group(scene_objs["pasta_in_pan"], True)
