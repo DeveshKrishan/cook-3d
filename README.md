@@ -52,6 +52,7 @@ Useful flags:
 
 - `--preview` uses fewer Eevee samples
 - `--skip-render` reuses existing shot mp4s
+- `--only-shots hook,boil` re-renders just those shot ids and keeps the rest
 - `--profile-memory` writes `output/<id>/memory.json` with per-stage RSS
 - `--series` selects a series pack
 - `--init-series` creates a new pack from `series/_template`

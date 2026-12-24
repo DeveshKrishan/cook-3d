@@ -26,7 +26,7 @@ def blender_available() -> bool:
 
 def blender_running() -> bool:
     try:
-        output = subprocess.check_output(["pgrep", "-f", "Blender"], text=True, stderr=subprocess.DEVNULL)
+        output = subprocess.check_output(["pgrep", "-if", "blender"], text=True, stderr=subprocess.DEVNULL)
     except (subprocess.CalledProcessError, FileNotFoundError):
         return False
     return bool(output.strip())

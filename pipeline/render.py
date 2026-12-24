@@ -39,6 +39,7 @@ def render_shots(
     profiler: MemoryProfiler | None = None,
     words: list[dict] | None = None,
     audio_path: Path | None = None,
+    only_shots: list[str] | None = None,
 ) -> Path:
     pipeline = load_pipeline_config()
     series = load_series_config()
@@ -75,6 +76,7 @@ def render_shots(
         "dish": recipe.get("dish") or recipe.get("subject") or "",
         "ingredient_cues": ingredient_cues,
         "shots": recipe["shots"],
+        "only_shots": list(only_shots or []),
     }
     job_path = shots_dir / "render_job.json"
     job_path.write_text(json.dumps(job, indent=2), encoding="utf-8")
