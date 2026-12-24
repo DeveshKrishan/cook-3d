@@ -359,7 +359,7 @@ def add_gas_burner(prefix: str, origin, colors: dict) -> dict:
             f"{prefix}Flame{index}",
             location,
             0.026 if inner else 0.038,
-            0.24 if inner else 0.28,
+            0.16 if inner else 0.18,
             material,
         )
         flames.append(flame)
@@ -448,7 +448,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "cabinet": mat("cabinet", (0.28, 0.42, 0.38)),
         "metal": mat("metal", (0.62, 0.64, 0.68), 0.28),
         "black": mat("black", (0.16, 0.16, 0.18), 0.4),
-        "pan_in": mat("pan_in", (0.28, 0.28, 0.30), 0.35),
+        "pan_in": mat("pan_in", (0.46, 0.47, 0.50), 0.22),
         "water": mat("water", (0.28, 0.62, 0.88), 0.06),
         "pasta": mat("pasta", (0.92, 0.76, 0.28), 0.42),
         "pasta_cooked": mat("pasta_cooked", (0.93, 0.84, 0.52), 0.28),
@@ -531,15 +531,17 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     pan_handle = add_cube("PanHandle", (1.08, 1.52, 1.06), (0.12, 0.022, 0.016), colors["black"])
     parent(pan_handle, pan)
     butter = add_cube("Butter", (0.78, 1.52, 1.12), (0.07, 0.055, 0.045), colors["butter_pan"])
+    butter_puddle = add_cylinder("ButterPuddle", (0.78, 1.52, 1.095), 0.07, 0.012, colors["butter_pan"])
+    butter_puddle.scale = (1.0, 0.86, 1.0)
     garlic_slices = []
     for index in range(9):
         slice_obj = add_uv_sphere(
             f"GarlicSlice{index}",
             (0.68 + (index % 5) * 0.035, 1.47 + (index % 3) * 0.03, 1.11),
-            0.024,
+            0.028,
             colors["garlic_pan"],
         )
-        slice_obj.scale = (1.45, 0.85, 0.28)
+        slice_obj.scale = (1.55, 0.95, 0.32)
         garlic_slices.append(slice_obj)
     garlic = garlic_slices[0]
     pasta_in_pan = add_pasta_bundle("PastaPan", (0.78, 1.52, 1.14), colors["pasta_cooked"], 9)
@@ -636,7 +638,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     ]
     salt_rest_scale = tuple(salt_grains[0].scale)
     sizzle = add_puffs("Sizzle", (0.78, 1.52, 1.12), colors["sizzle"], 8, 0.012, 0.08)
-    butter_foam = add_puffs("ButterFoam", (0.78, 1.52, 1.115), colors["foam"], 7, 0.016, 0.07)
+    butter_foam = add_puffs("ButterFoam", (0.78, 1.52, 1.118), colors["foam"], 9, 0.022, 0.08)
     parsley_bits = [
         add_uv_sphere(f"ParsleyFall{index}", (-0.7, 1.45, 1.28), 0.016, colors["parsley"])
         for index in range(8)
@@ -830,10 +832,12 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "pan_in": pan_in,
         "pan_handle": pan_handle,
         "butter": butter,
+        "butter_puddle": butter_puddle,
         "butter_rest_scale": tuple(butter.scale),
+        "butter_puddle_rest_scale": tuple(butter_puddle.scale),
         "garlic": garlic,
         "garlic_slices": garlic_slices,
-        "garlic_slice_scale": (1.45, 0.85, 0.28),
+        "garlic_slice_scale": (1.55, 0.95, 0.32),
         "knife": knife_blade,
         "knife_handle": knife_handle,
         "knife_tip": knife_tip,
@@ -908,6 +912,8 @@ def hide_all_food(scene_objs: dict) -> None:
     reset_principled(materials["pasta_cooked"], (0.93, 0.84, 0.52), 0.28)
     show(scene_objs["butter"], False)
     scene_objs["butter"].scale = Vector(scene_objs["butter_rest_scale"])
+    show(scene_objs["butter_puddle"], False)
+    scene_objs["butter_puddle"].scale = Vector(scene_objs["butter_puddle_rest_scale"])
     for slice_obj in scene_objs["garlic_slices"]:
         show(slice_obj, False)
         slice_obj.scale = Vector(scene_objs["garlic_slice_scale"])
@@ -1489,18 +1495,24 @@ def animate_shot(
         show(scene_objs["plate"], False)
         show(scene_objs["butter"], True)
         rest = scene_objs["butter_rest_scale"]
+        puddle = scene_objs["butter_puddle"]
+        puddle_rest = scene_objs["butter_puddle_rest_scale"]
         melt = max(2, frames // 3)
         foam = max(melt + 2, (frames * 2) // 3)
         keyframe(scene_objs["butter"], 1, scale=rest)
-        keyframe(scene_objs["butter"], melt, scale=(rest[0] * 1.35, rest[1] * 1.35, rest[2] * 0.55))
-        keyframe(
-            scene_objs["butter"],
-            frames,
-            scale=(rest[0] * 1.85, rest[1] * 1.85, rest[2] * 0.22),
-        )
+        keyframe(scene_objs["butter"], melt, scale=(rest[0] * 1.25, rest[1] * 1.25, rest[2] * 0.45))
+        keyframe_visible(scene_objs["butter"], 1, True)
+        keyframe_visible(scene_objs["butter"], melt, True)
+        keyframe_visible(scene_objs["butter"], min(frames, melt + 2), False)
+        show(puddle, False)
+        keyframe_visible(puddle, 1, False)
+        keyframe_visible(puddle, melt, True)
+        keyframe(puddle, melt, scale=(puddle_rest[0] * 1.15, puddle_rest[1] * 1.05, puddle_rest[2] * 0.7))
+        keyframe(puddle, foam, scale=(puddle_rest[0] * 1.85, puddle_rest[1] * 1.65, puddle_rest[2] * 0.45))
+        keyframe(puddle, frames, scale=(puddle_rest[0] * 2.15, puddle_rest[1] * 1.90, puddle_rest[2] * 0.35))
         keyframe_principled(materials["butter_pan"], 1, color=(0.95, 0.84, 0.32), roughness=0.42)
-        keyframe_principled(materials["butter_pan"], melt, color=(0.96, 0.82, 0.28), roughness=0.22)
-        keyframe_principled(materials["butter_pan"], frames, color=(0.98, 0.80, 0.22), roughness=0.12)
+        keyframe_principled(materials["butter_pan"], melt, color=(0.97, 0.82, 0.24), roughness=0.16)
+        keyframe_principled(materials["butter_pan"], frames, color=(0.99, 0.78, 0.16), roughness=0.06)
         animate_flicker(scene_objs["sizzle"], frames, (0.78, 1.52, 1.12), 0.10)
         animate_rise(scene_objs["butter_foam"], frames, (0.78, 1.52, 1.12), 0.06, drift=0.03, cycles=4)
         animate_rise(scene_objs["steam"][:5], frames, (0.78, 1.52, 1.16), 0.20)
@@ -1564,10 +1576,13 @@ def animate_shot(
         show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["plate"], False)
-        show(scene_objs["butter"], True)
-        rest = scene_objs["butter_rest_scale"]
-        scene_objs["butter"].scale = Vector((rest[0] * 1.85, rest[1] * 1.85, rest[2] * 0.22))
-        keyframe_principled(materials["butter_pan"], 1, color=(0.98, 0.80, 0.22), roughness=0.12)
+        show(scene_objs["butter"], False)
+        show(scene_objs["butter_puddle"], True)
+        puddle_rest = scene_objs["butter_puddle_rest_scale"]
+        scene_objs["butter_puddle"].scale = Vector(
+            (puddle_rest[0] * 2.15, puddle_rest[1] * 1.90, puddle_rest[2] * 0.35)
+        )
+        keyframe_principled(materials["butter_pan"], 1, color=(0.99, 0.78, 0.16), roughness=0.06)
         show_group(scene_objs["garlic_slices"], True)
         keyframe_principled(materials["garlic_pan"], 1, color=(0.93, 0.90, 0.78), roughness=0.55)
         keyframe_principled(materials["garlic_pan"], frames, color=(0.93, 0.76, 0.32), roughness=0.30)
@@ -1578,7 +1593,7 @@ def animate_shot(
             keyframe(slice_obj, 1, location=start, rotation=(0, 0, angle))
             keyframe(slice_obj, frames, location=end, rotation=(0, 0, angle + 1.8))
         animate_flicker(scene_objs["sizzle"], frames, (0.78, 1.52, 1.13), 0.09)
-        animate_rise(scene_objs["butter_foam"][:5], frames, (0.78, 1.52, 1.12), 0.05, drift=0.025, cycles=3)
+        animate_rise(scene_objs["butter_foam"], frames, (0.78, 1.52, 1.12), 0.05, drift=0.025, cycles=3)
         animate_rise(scene_objs["steam"][:6], frames, (0.78, 1.52, 1.17), 0.22)
     elif action == "toss_pasta":
         show_nico(scene_objs, False)
@@ -1586,10 +1601,13 @@ def animate_shot(
         show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["plate"], False)
-        show(scene_objs["butter"], True)
-        rest = scene_objs["butter_rest_scale"]
-        scene_objs["butter"].scale = Vector((rest[0] * 1.85, rest[1] * 1.85, rest[2] * 0.22))
-        keyframe_principled(materials["butter_pan"], 1, color=(0.98, 0.80, 0.22), roughness=0.12)
+        show(scene_objs["butter"], False)
+        show(scene_objs["butter_puddle"], True)
+        puddle_rest = scene_objs["butter_puddle_rest_scale"]
+        scene_objs["butter_puddle"].scale = Vector(
+            (puddle_rest[0] * 2.15, puddle_rest[1] * 1.90, puddle_rest[2] * 0.35)
+        )
+        keyframe_principled(materials["butter_pan"], 1, color=(0.99, 0.78, 0.16), roughness=0.06)
         keyframe_principled(materials["garlic_pan"], 1, color=(0.93, 0.76, 0.32), roughness=0.30)
         keyframe_principled(materials["pasta_cooked"], 1, color=(0.93, 0.84, 0.52), roughness=0.22)
         show_group(scene_objs["garlic_slices"], True)
