@@ -1,0 +1,39 @@
+enabled: true
+
+intro:
+  enabled: true
+  file: assets/sfx/whoosh.wav
+  volume: 0.7
+
+background_music:
+  enabled: true
+  file: assets/sfx/kitchen_bed.wav
+  volume: 0.08
+
+sfx:
+  chop: assets/sfx/chop.wav
+  sizzle: assets/sfx/sizzle.wav
+  boil: assets/sfx/boil.wav
+  pour: assets/sfx/pour.wav
+  plate: assets/sfx/plate.wav
+  vote: assets/sfx/vote.wav
+
+keywords:
+  chop:
+    - cut
+    - slice
+  sizzle:
+    - heat
+    - pan
+  boil:
+    - boil
+    - water
+  pour:
+    - pour
+    - mix
+  plate:
+    - finish
+    - serve
+  vote:
+    - comment
+    - vote

@@ -1,0 +1,19 @@
+category_id: "26"
+privacy_status: "private"
+scopes:
+  - "https://www.googleapis.com/auth/youtube.upload"
+  - "https://www.googleapis.com/auth/youtube.force-ssl"
+
+shorts:
+  add_hashtag: true
+
+tags:
+  broad:
+    - Shorts
+    - cooking
+    - howto
+    - recipe
+    - 3danimation
+    - pasta
+    - garlicbutterpasta
+    - 30daystocook

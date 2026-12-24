@@ -1,0 +1,57 @@
+id: CHANGE_ME
+name: "30 Days to SUBJECT"
+topic: CHANGE_ME
+host_name: "chef dev"
+total_days: 30
+asset_pack: kitchen
+blender_script: blender/build_and_render.py
+episodes_dir: series/CHANGE_ME/episodes
+default_episode: day01.yaml
+
+episode:
+  required:
+    - id
+    - day
+    - title
+    - subject
+    - materials
+    - steps
+    - vote
+    - narration
+    - shots
+  subject_key: subject
+  materials_key: materials
+  materials_min: 3
+  materials_max: 6
+  steps_min: 4
+  steps_max: 6
+  require_vote: true
+  narration_min_words: 70
+  narration_max_words: 170
+  shot_min: 4
+  shot_duration_min: 45
+  shot_duration_max: 75
+
+cameras:
+  - wide_kitchen
+  - counter_close
+  - stove_close
+  - pan_close
+  - plate_hero
+
+actions:
+  - idle_look
+  - show_materials
+  - work_close
+  - hold_result
+  - vote_hold
+
+copy:
+  materials_heading: Materials
+  verb: makes
+  hashtags: "#Shorts #howto #3danimation"
+
+bible:
+  format: 55-70 second vertical Shorts, 1080x1920, 30 fps
+  world: reuse the kitchen asset pack and chef dev unless the brief says otherwise
+  story: hook, materials, 4-6 visible steps, finished result, A/B vote

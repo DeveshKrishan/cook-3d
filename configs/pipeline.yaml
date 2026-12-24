@@ -1,0 +1,35 @@
+series:
+  active: cook
+  name: "30 Days to Cook"
+  cook_name: "chef dev"
+  total_days: 30
+
+shorts:
+  width: 1080
+  height: 1920
+  fps: 30
+  max_duration_seconds: 180
+  subtitle_font_size: 72
+  subtitle_position: lower_third
+  subtitle_bottom_margin: 320
+  subtitle_horizontal_padding: 120
+  subtitle_max_words_per_group: 4
+
+tts:
+  voice: en-US-EmmaNeural
+  rate: "-36%"
+  pitch: "+6Hz"
+
+render:
+  blender_bin: blender
+  engine: BLENDER_EEVEE
+  resolution_percentage: 100
+  preview_resolution_percentage: 100
+  samples: 16
+  preview_samples: 8
+
+memory:
+  budget_mb: 3072
+
+upload:
+  enabled: false

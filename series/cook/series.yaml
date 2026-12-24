@@ -1,0 +1,70 @@
+id: cook
+name: "30 Days to Cook"
+topic: cooking
+host_name: "chef dev"
+total_days: 30
+asset_pack: kitchen
+blender_script: blender/build_and_render.py
+episodes_dir: recipes
+default_episode: day01.yaml
+
+episode:
+  required:
+    - id
+    - day
+    - title
+    - dish
+    - ingredients
+    - steps
+    - vote
+    - narration
+    - shots
+  subject_key: dish
+  materials_key: ingredients
+  materials_min: 3
+  materials_max: 6
+  steps_min: 4
+  steps_max: 6
+  require_vote: true
+  narration_min_words: 70
+  narration_max_words: 170
+  shot_min: 4
+  shot_duration_min: 45
+  shot_duration_max: 75
+
+cameras:
+  - wide_kitchen
+  - counter_close
+  - ingredients_table
+  - board_chop
+  - stove_close
+  - pan_close
+  - plate_hero
+  - chef_pov
+  - vote_present
+
+actions:
+  - idle_look
+  - show_ingredients
+  - show_materials
+  - boil_pasta
+  - melt_butter
+  - chop_garlic
+  - cook_garlic
+  - toss_pasta
+  - work_close
+  - plate_and_taste
+  - hold_result
+  - hold_plate_vote
+  - vote_hold
+
+copy:
+  materials_heading: Ingredients
+  verb: cooks
+  hashtags: "#Shorts #cooking #recipe #3danimation #30daystocook"
+
+bible:
+  format: 55-70 second vertical Shorts, 1080x1920, 30 fps
+  world: one warm low-poly kitchen, chef dev, readable props
+  story: hook, materials, 4-6 visible steps, finished result, A/B vote
+  accuracy: show real cooked-food behavior; verify each cook step online before animating

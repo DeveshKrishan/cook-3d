@@ -1,0 +1,17 @@
+# Install both hook types: `uv run pre-commit install` from the repo root.
+# commit-msg runs commitlint so every commit follows Conventional Commits.
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+
+repos:
+  - repo: local
+    hooks:
+      - id: commitlint
+        name: commitlint
+        entry: commitlint --config commitlint.config.cjs --edit
+        language: node
+        additional_dependencies:
+          - "@commitlint/cli@19.8.1"
+          - "@commitlint/config-conventional@19.8.1"
+        stages: [commit-msg]

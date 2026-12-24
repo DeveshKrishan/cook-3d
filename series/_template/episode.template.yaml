@@ -1,0 +1,76 @@
+id: day01
+day: 1
+title: "Day 1/30: SUBJECT"
+subject: SUBJECT
+servings: 1
+time_minutes: 15
+
+hook: "Thirty days. One kitchen. A new skill."
+
+materials:
+  - name: item one
+    amount: "amount"
+  - name: item two
+    amount: "amount"
+  - name: item three
+    amount: "amount"
+
+steps:
+  - id: prep
+    action: "Prep the first material."
+    cue: "Name the visible check."
+  - id: start
+    action: "Start the main action."
+    cue: "Name the visible check."
+  - id: middle
+    action: "Do the middle action."
+    cue: "Name the visible check."
+  - id: finish
+    action: "Finish and show the result."
+    cue: "Name the visible check."
+
+vote:
+  prompt: "Tomorrow you pick the next project."
+  a:
+    id: option_a
+    label: "option a"
+  b:
+    id: option_b
+    label: "option b"
+
+narration: >
+  Thirty days. One kitchen. A new skill.
+  Today we make SUBJECT.
+  You need item one, item two, and item three.
+  Prep the first material. Start the main action.
+  Do the middle action. Finish and show the result.
+  Taste or test it. If the check is right, you did it.
+  Tomorrow you pick. A, option a. B, option b.
+  Comment A or B. Keep the narration between 70 and 170 words
+  and make every step something the camera can show.
+
+shots:
+  - id: hook
+    duration: 7
+    camera: wide_kitchen
+    action: idle_look
+  - id: materials
+    duration: 8
+    camera: counter_close
+    action: show_materials
+  - id: start
+    duration: 8
+    camera: stove_close
+    action: work_close
+  - id: middle
+    duration: 8
+    camera: pan_close
+    action: work_close
+  - id: finish
+    duration: 8
+    camera: plate_hero
+    action: hold_result
+  - id: vote
+    duration: 8
+    camera: wide_kitchen
+    action: vote_hold
