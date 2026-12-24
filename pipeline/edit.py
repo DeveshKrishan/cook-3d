@@ -41,22 +41,23 @@ def create_title_clip(title: str, width: int, duration: float):
     image = Image.new("RGBA", (width, canvas_h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     try:
-        font = ImageFont.truetype("assets/fonts/Poppins-Medium.ttf", 68)
+        font = ImageFont.truetype("assets/fonts/Montserrat-ExtraBold.ttf", 64)
     except OSError:
         font = ImageFont.load_default()
-    text = title.replace(" #Shorts", "").strip()
-    bbox = draw.textbbox((0, 0), text, font=font, stroke_width=8)
+    text = title.replace(" #Shorts", "").strip().upper()
+    bbox = draw.textbbox((0, 0), text, font=font, stroke_width=10)
     text_w = bbox[2] - bbox[0]
     if text_w > width - 120:
         try:
-            font = ImageFont.truetype("assets/fonts/Poppins-Medium.ttf", 54)
+            font = ImageFont.truetype("assets/fonts/Montserrat-ExtraBold.ttf", 50)
         except OSError:
             font = ImageFont.load_default()
-        bbox = draw.textbbox((0, 0), text, font=font, stroke_width=8)
+        bbox = draw.textbbox((0, 0), text, font=font, stroke_width=10)
         text_w = bbox[2] - bbox[0]
     x = max(40, (width - text_w) // 2)
     y = 70
-    draw.text((x, y), text, font=font, fill="white", stroke_width=8, stroke_fill="black")
+    draw.text((x + 5, y + 7), text, font=font, fill=(0, 0, 0, 230), stroke_width=10, stroke_fill="black")
+    draw.text((x, y), text, font=font, fill="white", stroke_width=10, stroke_fill="black")
     array = np.array(image)
     rgb = array[:, :, :3]
     alpha = array[:, :, 3].astype(float) / 255.0
