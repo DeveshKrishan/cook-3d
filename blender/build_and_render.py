@@ -477,7 +477,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "pasta_cooked": mat("pasta_cooked", (0.94, 0.82, 0.42), 0.16),
         "butter": mat("butter", (0.98, 0.84, 0.16), 0.32),
         "butter_pan": mat("butter_pan", (0.95, 0.84, 0.32), 0.42),
-        "wrapper": mat("wrapper", (0.86, 0.78, 0.42)),
+        "wrapper": mat("wrapper", (0.96, 0.88, 0.38)),
         "garlic": mat("garlic", (0.96, 0.88, 0.58), 0.48),
         "garlic_pan": mat("garlic_pan", (0.98, 0.96, 0.88), 0.42),
         "foam": mat("foam", (0.98, 0.94, 0.78), 0.18),
@@ -906,7 +906,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
 CAMERAS = {
     "wide_kitchen": {"location": (-0.02, -3.95, 1.48), "target": (-0.05, 1.15, 1.00), "lens": 31},
     "counter_close": {"location": (-0.55, 0.05, 2.42), "target": (-0.55, 1.42, 1.05), "lens": 28},
-    "ingredients_table": {"location": (-0.50, 0.18, 1.72), "target": (-0.50, 1.42, 1.10), "lens": 36},
+    "ingredients_table": {"location": (-0.50, -0.28, 1.98), "target": (-0.50, 1.42, 1.08), "lens": 30},
     "board_chop": {"location": (-0.50, 0.78, 1.48), "target": (-0.56, 1.41, 1.06), "lens": 38},
     "stove_close": {"location": (0.35, 0.22, 1.88), "target": (0.35, 1.55, 1.24), "lens": 34},
     "pan_close": {"location": (0.78, 0.42, 1.78), "target": (0.78, 1.52, 1.12), "lens": 36},
