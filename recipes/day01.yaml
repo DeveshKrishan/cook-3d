@@ -22,27 +22,27 @@ ingredients:
 steps:
   - id: boil
     action: "Boil a pot of water and add 1 teaspoon of salt."
-    cue: "Water should roll, not just steam."
+    cue: "Rolling boil: large bubbles break the surface, not just steam."
     duration_hint: "until boiling"
   - id: pasta
     action: "Add the pasta and cook for 9 minutes."
-    cue: "Stir once so the strands do not glue together."
+    cue: "Dry strands start stiff, then sag, soften, and bend. Stir once so they do not glue together."
     duration_hint: "9 minutes"
   - id: butter
     action: "Melt 1 tablespoon of butter in a pan on medium-low heat."
-    cue: "The pan should sound like rain, not a scream."
+    cue: "Butter melts, foams, then turns glossy. The pan should sound like rain, not a scream."
     duration_hint: "1 minute"
   - id: garlic
     action: "Cut the garlic into small pieces, then cook until pale gold."
-    cue: "Stop at pale gold. Brown garlic turns bitter."
+    cue: "Chopped garlic is smaller on the board. In butter it goes from white to pale gold. Brown garlic turns bitter."
     duration_hint: "about 1 minute"
   - id: toss
     action: "Drain the pasta and toss it in the garlic butter."
-    cue: "Save a spoon of pasta water if the pan looks dry."
+    cue: "Soft pasta gets a glossy butter coat. Save a spoon of pasta water if the pan looks dry."
     duration_hint: "30 seconds"
   - id: plate
     action: "Plate it, add parsley, and taste."
-    cue: "If the garlic is pale gold, you did it."
+    cue: "Finished plate: soft glossy pasta, pale-gold garlic, chopped parsley. Taste with a fork."
     duration_hint: "serve now"
 
 vote:

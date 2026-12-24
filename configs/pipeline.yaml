@@ -24,9 +24,10 @@ render:
   blender_bin: blender
   engine: BLENDER_EEVEE
   resolution_percentage: 100
-  preview_resolution_percentage: 100
+  preview_resolution_percentage: 50
   samples: 16
-  preview_samples: 8
+  preview_samples: 4
+  threads: 2
 
 memory:
   budget_mb: 3072

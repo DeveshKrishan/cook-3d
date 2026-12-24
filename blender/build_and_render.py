@@ -62,6 +62,34 @@ def mat_glow(name: str, color: tuple[float, float, float], strength: float = 6.0
     return material
 
 
+def principled(material: bpy.types.Material):
+    return material.node_tree.nodes.get("Principled BSDF")
+
+
+def keyframe_principled(material: bpy.types.Material, frame: int, color=None, roughness=None) -> None:
+    bsdf = principled(material)
+    if bsdf is None:
+        return
+    if color is not None:
+        bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+        bsdf.inputs["Base Color"].keyframe_insert("default_value", frame=frame)
+    if roughness is not None:
+        bsdf.inputs["Roughness"].default_value = roughness
+        bsdf.inputs["Roughness"].keyframe_insert("default_value", frame=frame)
+
+
+def reset_principled(material: bpy.types.Material, color, roughness: float) -> None:
+    if material.animation_data:
+        material.animation_data_clear()
+    if material.node_tree and material.node_tree.animation_data:
+        material.node_tree.animation_data_clear()
+    bsdf = principled(material)
+    if bsdf is None:
+        return
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+
+
 def add_cube(name: str, location, scale, material) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cube_add(location=location)
     obj = bpy.context.active_object
@@ -329,8 +357,8 @@ def add_gas_burner(prefix: str, origin, colors: dict) -> dict:
         flame = add_cone(
             f"{prefix}Flame{index}",
             location,
-            0.028 if inner else 0.042,
-            0.14 if inner else 0.20,
+            0.034 if inner else 0.050,
+            0.16 if inner else 0.24,
             material,
         )
         flames.append(flame)
@@ -420,16 +448,20 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "metal": mat("metal", (0.55, 0.57, 0.60), 0.25),
         "black": mat("black", (0.16, 0.16, 0.18), 0.4),
         "pan_in": mat("pan_in", (0.28, 0.28, 0.30), 0.35),
-        "water": mat("water", (0.35, 0.62, 0.82), 0.15),
-        "pasta": mat("pasta", (0.90, 0.78, 0.38)),
-        "butter": mat("butter", (0.95, 0.84, 0.32)),
+        "water": mat("water", (0.42, 0.68, 0.86), 0.08),
+        "pasta": mat("pasta", (0.90, 0.78, 0.38), 0.48),
+        "pasta_cooked": mat("pasta_cooked", (0.93, 0.84, 0.52), 0.28),
+        "butter": mat("butter", (0.95, 0.84, 0.32), 0.42),
+        "butter_pan": mat("butter_pan", (0.95, 0.84, 0.32), 0.42),
         "wrapper": mat("wrapper", (0.92, 0.90, 0.78)),
-        "garlic": mat("garlic", (0.93, 0.90, 0.78)),
+        "garlic": mat("garlic", (0.93, 0.90, 0.78), 0.55),
+        "garlic_pan": mat("garlic_pan", (0.93, 0.90, 0.78), 0.55),
+        "foam": mat("foam", (0.98, 0.94, 0.78), 0.18),
         "parsley": mat("parsley", (0.22, 0.55, 0.24)),
         "salt": mat("salt", (0.92, 0.92, 0.94)),
         "plate": mat("plate", (0.93, 0.93, 0.90), 0.3),
         "rim": mat("rim", (0.62, 0.64, 0.68), 0.28),
-        "skin": mat("skin", (0.11, 0.055, 0.03), 0.82),
+        "skin": mat("skin", (0.36, 0.20, 0.12), 0.72),
         "shirt": mat("shirt", (0.07, 0.07, 0.08)),
         "apron": mat("apron", (0.05, 0.05, 0.06)),
         "jeans": mat("jeans", (0.16, 0.32, 0.58)),
@@ -438,7 +470,12 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "socket": mat("socket", (0.03, 0.03, 0.04)),
         "hair": mat("hair", (0.08, 0.05, 0.03)),
         "eye": mat("eye", (0.08, 0.08, 0.08)),
-        "window": mat("window", (0.55, 0.75, 0.90), 0.2),
+        "sclera": mat("sclera", (0.96, 0.95, 0.92), 0.35),
+        "hat": mat("hat", (0.95, 0.95, 0.93), 0.55),
+        "shoe": mat("shoe", (0.08, 0.08, 0.09), 0.5),
+        "window": mat("window", (0.62, 0.82, 0.95), 0.12),
+        "tile": mat("tile", (0.82, 0.74, 0.62), 0.4),
+        "wood": mat("wood", (0.46, 0.30, 0.18), 0.6),
         "label": mat("label", (0.72, 0.22, 0.18)),
         "steam": mat("steam", (0.90, 0.92, 0.94), 0.2),
         "bubble": mat("bubble", (0.72, 0.88, 0.96), 0.1),
@@ -451,8 +488,8 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "yolk": mat("yolk", (0.98, 0.48, 0.04)),
         "generic": mat("generic", (0.55, 0.72, 0.42)),
         "glow": mat_glow("glow", (1.0, 0.86, 0.18), 8.0),
-        "flame_outer": mat_fire("flame_outer", (0.72, 0.06, 0.0), 6.0),
-        "flame_inner": mat_fire("flame_inner", (0.02, 0.10, 0.70), 5.0),
+        "flame_outer": mat_fire("flame_outer", (1.0, 0.42, 0.05), 14.0),
+        "flame_inner": mat_fire("flame_inner", (0.18, 0.42, 1.0), 12.0),
         "napkin": mat("napkin", (0.96, 0.96, 0.94), 0.7),
     }
 
@@ -460,15 +497,27 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     add_cube("BackWall", (0, 3.2, 1.6), (4.5, 0.08, 1.7), colors["wall"])
     add_cube("LeftWall", (-4.4, 0, 1.6), (0.08, 4.5, 1.7), colors["wall"])
     add_cube("Window", (1.6, 3.1, 2.0), (0.7, 0.04, 0.55), colors["window"])
+    add_cube("WindowFrameT", (1.6, 3.08, 2.56), (0.76, 0.03, 0.04), colors["wood"])
+    add_cube("WindowFrameB", (1.6, 3.08, 1.44), (0.76, 0.03, 0.04), colors["wood"])
+    add_cube("WindowFrameL", (0.88, 3.08, 2.0), (0.04, 0.03, 0.58), colors["wood"])
+    add_cube("WindowFrameR", (2.32, 3.08, 2.0), (0.04, 0.03, 0.58), colors["wood"])
     add_cube("Backsplash", (0, 2.22, 1.28), (2.2, 0.04, 0.32), colors["backsplash"])
+    for index, x in enumerate((-1.6, -0.8, 0.0, 0.8, 1.6)):
+        add_cube(f"Tile{index}", (x, 2.20, 1.28), (0.36, 0.02, 0.26), colors["tile"])
     add_cube("Counter", (0, 1.7, 0.85), (2.2, 0.55, 0.08), colors["counter"])
     add_cube("Cabinet", (0, 1.85, 0.4), (2.2, 0.4, 0.4), colors["cabinet"])
+    add_cube("UpperCabinet", (-1.55, 2.18, 2.35), (0.55, 0.22, 0.38), colors["cabinet"])
     add_cube("CuttingBoard", (-0.55, 1.42, 0.95), (0.48, 0.22, 0.015), colors["board"])
     add_cube("Stove", (0.55, 1.55, 0.96), (0.55, 0.38, 0.04), colors["black"])
+    add_cube("StoveFront", (0.55, 1.18, 0.78), (0.55, 0.04, 0.18), colors["black"])
+    add_cylinder("KnobL", (0.38, 1.16, 0.80), 0.028, 0.03, colors["metal"]).rotation_euler = Euler((math.radians(90), 0, 0))
+    add_cylinder("KnobR", (0.72, 1.16, 0.80), 0.028, 0.03, colors["metal"]).rotation_euler = Euler((math.radians(90), 0, 0))
     burner_l = add_gas_burner("BurnerL", (0.35, 1.55, 0.995), colors)
     burner_r = add_gas_burner("BurnerR", (0.75, 1.55, 0.995), colors)
 
     pot = add_cylinder("Pot", (0.35, 1.55, 1.16), 0.18, 0.24, colors["metal"])
+    pot_handle_l = add_cube("PotHandleL", (0.14, 1.55, 1.20), (0.05, 0.018, 0.018), colors["black"])
+    pot_handle_r = add_cube("PotHandleR", (0.56, 1.55, 1.20), (0.05, 0.018, 0.018), colors["black"])
     water = add_cylinder("Water", (0.35, 1.55, 1.27), 0.155, 0.03, colors["water"])
     pasta_strands, pasta_pot = add_boil_pasta("PastaPot", (0.35, 1.55, 1.50), colors["pasta"], 7, 3)
     pasta_rest = {
@@ -477,22 +526,35 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     }
     pan = add_cylinder("Pan", (0.78, 1.52, 1.05), 0.22, 0.05, colors["black"])
     pan_in = add_cylinder("PanIn", (0.78, 1.52, 1.07), 0.18, 0.02, colors["pan_in"])
-    butter = add_cube("Butter", (0.78, 1.52, 1.10), (0.08, 0.05, 0.025), colors["butter"])
+    pan_handle = add_cube("PanHandle", (1.08, 1.52, 1.06), (0.12, 0.022, 0.016), colors["black"])
+    parent(pan_handle, pan)
+    butter = add_cube("Butter", (0.78, 1.52, 1.10), (0.08, 0.05, 0.025), colors["butter_pan"])
     garlic_slices = []
     for index in range(9):
         slice_obj = add_uv_sphere(
             f"GarlicSlice{index}",
             (0.68 + (index % 5) * 0.035, 1.47 + (index % 3) * 0.03, 1.11),
             0.018,
-            colors["garlic"],
+            colors["garlic_pan"],
         )
         slice_obj.scale = (1.35, 0.75, 0.22)
         garlic_slices.append(slice_obj)
     garlic = garlic_slices[0]
-    pasta_in_pan = add_pasta_bundle("PastaPan", (0.78, 1.52, 1.14), colors["pasta"], 9)
+    pasta_in_pan = add_pasta_bundle("PastaPan", (0.78, 1.52, 1.14), colors["pasta_cooked"], 9)
     plate = add_cylinder("Plate", (-0.7, 1.45, 0.96), 0.22, 0.03, colors["plate"])
-    plated = add_pasta_bundle("PlatedPasta", (-0.7, 1.45, 1.06), colors["pasta"], 10)
+    plated = add_pasta_bundle("PlatedPasta", (-0.7, 1.45, 1.06), colors["pasta_cooked"], 10)
     parsley = add_uv_sphere("ParsleyBit", (-0.7, 1.45, 1.12), 0.045, colors["parsley"])
+    plated_garlic = []
+    for index in range(5):
+        bit = add_uv_sphere(
+            f"PlatedGarlic{index}",
+            (-0.78 + index * 0.035, 1.42, 1.10),
+            0.014,
+            colors["garlic_pan"],
+        )
+        bit.scale = (1.25, 0.7, 0.22)
+        plated_garlic.append(bit)
+        parent(bit, plate)
     for obj in plated:
         parent(obj, plate)
     parent(parsley, plate)
@@ -544,6 +606,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     ]
     salt_rest_scale = tuple(salt_grains[0].scale)
     sizzle = add_puffs("Sizzle", (0.78, 1.52, 1.12), colors["sizzle"], 8, 0.012, 0.08)
+    butter_foam = add_puffs("ButterFoam", (0.78, 1.52, 1.115), colors["foam"], 7, 0.016, 0.07)
     parsley_bits = [
         add_uv_sphere(f"ParsleyFall{index}", (-0.7, 1.45, 1.28), 0.016, colors["parsley"])
         for index in range(8)
@@ -581,18 +644,28 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     neck = add_cube("Neck", (0, 0, 1.32), (0.06, 0.06, 0.05), colors["skin"])
     hair = add_uv_sphere("Hair", (0, 0.03, 1.64), 0.17, colors["hair"])
     hair.scale = (1.0, 1.05, 0.72)
-    eye_l = add_uv_sphere("EyeL", (-0.06, -0.15, 1.54), 0.03, colors["eye"])
-    eye_r = add_uv_sphere("EyeR", (0.06, -0.15, 1.54), 0.03, colors["eye"])
+    hat = add_cylinder("ChefHat", (0, 0.01, 1.78), 0.15, 0.16, colors["hat"])
+    hat_band = add_cylinder("ChefHatBand", (0, 0.01, 1.70), 0.165, 0.035, colors["hat"])
+    sclera_l = add_uv_sphere("ScleraL", (-0.06, -0.145, 1.54), 0.038, colors["sclera"])
+    sclera_r = add_uv_sphere("ScleraR", (0.06, -0.145, 1.54), 0.038, colors["sclera"])
+    eye_l = add_uv_sphere("EyeL", (-0.06, -0.168, 1.54), 0.018, colors["eye"])
+    eye_r = add_uv_sphere("EyeR", (0.06, -0.168, 1.54), 0.018, colors["eye"])
+    brow_l = add_cube("BrowL", (-0.06, -0.16, 1.585), (0.035, 0.008, 0.008), colors["hair"])
+    brow_r = add_cube("BrowR", (0.06, -0.16, 1.585), (0.035, 0.008, 0.008), colors["hair"])
+    nose = add_uv_sphere("Nose", (0, -0.17, 1.50), 0.028, colors["skin"])
+    nose.scale = (0.8, 1.1, 0.9)
     mouth = add_cube("Mouth", (0, -0.16, 1.44), (0.04, 0.01, 0.012), colors["eye"])
-    arm_l = add_cube("ArmL", (-0.32, 0, 1.05), (0.07, 0.07, 0.24), colors["shirt"])
-    arm_r = add_cube("ArmR", (0.32, 0, 1.05), (0.07, 0.07, 0.24), colors["shirt"])
-    hand_l = add_cube("HandL", (-0.32, 0, 0.78), (0.06, 0.06, 0.05), colors["skin"])
-    hand_r = add_cube("HandR", (0.32, 0, 0.78), (0.06, 0.06, 0.05), colors["skin"])
+    arm_l = add_cylinder("ArmL", (-0.32, 0, 1.05), 0.065, 0.46, colors["shirt"])
+    arm_r = add_cylinder("ArmR", (0.32, 0, 1.05), 0.065, 0.46, colors["shirt"])
+    hand_l = add_uv_sphere("HandL", (-0.32, 0, 0.78), 0.055, colors["skin"])
+    hand_r = add_uv_sphere("HandR", (0.32, 0, 0.78), 0.055, colors["skin"])
     jeans_waist = add_cube("JeansWaist", (0, 0, 0.78), (0.20, 0.13, 0.05), colors["jeans_dark"])
-    leg_l = add_cube("LegL", (-0.10, 0, 0.40), (0.08, 0.08, 0.40), colors["jeans"])
-    leg_r = add_cube("LegR", (0.10, 0, 0.40), (0.08, 0.08, 0.40), colors["jeans"])
+    leg_l = add_cylinder("LegL", (-0.10, 0, 0.40), 0.075, 0.78, colors["jeans"])
+    leg_r = add_cylinder("LegR", (0.10, 0, 0.40), 0.075, 0.78, colors["jeans"])
     cuff_l = add_cube("CuffL", (-0.10, 0, 0.06), (0.085, 0.085, 0.04), colors["jeans_dark"])
     cuff_r = add_cube("CuffR", (0.10, 0, 0.06), (0.085, 0.085, 0.04), colors["jeans_dark"])
+    shoe_l = add_cube("ShoeL", (-0.10, -0.03, 0.025), (0.08, 0.12, 0.03), colors["shoe"])
+    shoe_r = add_cube("ShoeR", (0.10, -0.03, 0.025), (0.08, 0.12, 0.03), colors["shoe"])
 
     apron_skull = add_skull_emblem("ApronSkull", (0.0, -0.178, 0.97), 0.22, colors["bone"], colors["socket"])
     shirt_skull = add_skull_emblem("ShirtSkull", (0.0, -0.158, 1.255), 0.095, colors["bone"], colors["socket"])
@@ -607,8 +680,15 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         head,
         neck,
         hair,
+        hat,
+        hat_band,
+        sclera_l,
+        sclera_r,
         eye_l,
         eye_r,
+        brow_l,
+        brow_r,
+        nose,
         mouth,
         arm_l,
         arm_r,
@@ -619,6 +699,8 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         leg_r,
         cuff_l,
         cuff_r,
+        shoe_l,
+        shoe_r,
         *apron_skull,
         *shirt_skull,
         *sleeve_l,
@@ -630,6 +712,10 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         parent(obj, root)
     parent(hand_l, arm_l)
     parent(hand_r, arm_r)
+    parent(hat, head)
+    parent(hat_band, head)
+    parent(pot_handle_l, pot)
+    parent(pot_handle_r, pot)
     for obj in apron_skull:
         parent(obj, apron)
     for obj in shirt_skull:
@@ -643,23 +729,42 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     vote_b = build_vote_plate("VoteB", colors)
     taste = build_taste_props(colors)
 
-    bpy.ops.object.light_add(type="AREA", location=(0.2, -1.2, 3.2))
+    bpy.ops.object.light_add(type="AREA", location=(0.15, -1.35, 3.35))
     key = bpy.context.active_object
-    key.data.energy = 450
-    key.data.size = 2.5
-    key.rotation_euler = Euler((math.radians(50), 0, 0))
+    key.name = "KeyLight"
+    key.data.energy = 520
+    key.data.size = 2.4
+    key.data.color = (1.0, 0.93, 0.82)
+    key.rotation_euler = Euler((math.radians(52), 0, math.radians(8)))
 
-    bpy.ops.object.light_add(type="AREA", location=(-2.0, 0.5, 2.4))
+    bpy.ops.object.light_add(type="AREA", location=(-2.15, 0.35, 2.35))
     fill = bpy.context.active_object
-    fill.data.energy = 140
-    fill.data.size = 2.0
+    fill.name = "FillLight"
+    fill.data.energy = 160
+    fill.data.size = 2.2
+    fill.data.color = (0.78, 0.86, 1.0)
+
+    bpy.ops.object.light_add(type="AREA", location=(1.55, 2.85, 2.15))
+    rim = bpy.context.active_object
+    rim.name = "WindowRim"
+    rim.data.energy = 220
+    rim.data.size = 1.1
+    rim.data.color = (0.85, 0.92, 1.0)
+    rim.rotation_euler = Euler((math.radians(70), 0, math.radians(180)))
+
+    bpy.ops.object.light_add(type="POINT", location=(0.55, 1.55, 1.18))
+    stove_glow = bpy.context.active_object
+    stove_glow.name = "StoveGlow"
+    stove_glow.data.energy = 28
+    stove_glow.data.color = (1.0, 0.55, 0.18)
+    stove_glow.data.shadow_soft_size = 0.25
 
     world = bpy.data.worlds.new("KitchenWorld")
     bpy.context.scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (0.55, 0.42, 0.30, 1.0)
-    bg.inputs[1].default_value = 0.55
+    bg.inputs[0].default_value = (0.42, 0.32, 0.24, 1.0)
+    bg.inputs[1].default_value = 0.42
 
     bpy.ops.object.camera_add(location=(0, -3.4, 1.7))
     camera = bpy.context.active_object
@@ -676,12 +781,14 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "arm_l": arm_l,
         "head": head,
         "pot": pot,
+        "pot_handles": [pot_handle_l, pot_handle_r],
         "water": water,
         "pasta_pot": pasta_pot,
         "pasta_strands": pasta_strands,
         "pasta_rest": pasta_rest,
         "pan": pan,
         "pan_in": pan_in,
+        "pan_handle": pan_handle,
         "butter": butter,
         "butter_rest_scale": tuple(butter.scale),
         "garlic": garlic,
@@ -695,6 +802,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "pasta_in_pan": pasta_in_pan,
         "plate": plate,
         "plated": plated,
+        "plated_garlic": plated_garlic,
         "parsley": parsley,
         "ingredients": ingredients,
         "ingredient_rest": ingredient_rest,
@@ -705,7 +813,9 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "salt_grains": salt_grains,
         "salt_rest_scale": salt_rest_scale,
         "sizzle": sizzle,
+        "butter_foam": butter_foam,
         "parsley_bits": parsley_bits,
+        "materials": colors,
         "vote_a": vote_a,
         "vote_b": vote_b,
         "salt": salt,
@@ -716,15 +826,15 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
 
 
 CAMERAS = {
-    "wide_kitchen": {"location": (0.0, -4.05, 1.78), "target": (0.0, 1.15, 1.02), "lens": 32},
-    "counter_close": {"location": (-0.55, 0.05, 2.42), "target": (-0.55, 1.42, 1.05), "lens": 28},
-    "ingredients_table": {"location": (-0.52, -0.85, 2.85), "target": (-0.52, 1.42, 0.98), "lens": 28},
-    "board_chop": {"location": (-0.55, 0.42, 1.78), "target": (-0.55, 1.42, 1.04), "lens": 32},
-    "stove_close": {"location": (0.35, 0.12, 2.32), "target": (0.35, 1.55, 1.18), "lens": 30},
-    "pan_close": {"location": (0.78, 0.08, 2.28), "target": (0.78, 1.52, 1.08), "lens": 30},
-    "plate_hero": {"location": (-0.70, 0.10, 2.28), "target": (-0.70, 1.45, 1.02), "lens": 30},
-    "chef_pov": {"location": (-0.15, 0.34, 1.70), "target": (-0.15, 1.30, 1.00), "lens": 28},
-    "vote_present": {"location": (-0.15, -3.72, 1.56), "target": (-0.15, -0.22, 1.26), "lens": 30},
+    "wide_kitchen": {"location": (0.02, -3.55, 1.62), "target": (-0.05, 0.95, 1.12), "lens": 34},
+    "counter_close": {"location": (-0.55, 0.18, 2.18), "target": (-0.55, 1.42, 1.04), "lens": 32},
+    "ingredients_table": {"location": (-0.52, -0.42, 2.42), "target": (-0.52, 1.42, 1.02), "lens": 30},
+    "board_chop": {"location": (-0.55, 0.55, 1.62), "target": (-0.55, 1.42, 1.04), "lens": 36},
+    "stove_close": {"location": (0.38, 0.28, 1.92), "target": (0.38, 1.55, 1.16), "lens": 34},
+    "pan_close": {"location": (0.78, 0.22, 1.88), "target": (0.78, 1.52, 1.10), "lens": 34},
+    "plate_hero": {"location": (-0.70, 0.22, 1.92), "target": (-0.70, 1.45, 1.04), "lens": 34},
+    "chef_pov": {"location": (-0.15, 0.42, 1.62), "target": (-0.15, 1.22, 1.02), "lens": 30},
+    "vote_present": {"location": (-0.15, -3.18, 1.48), "target": (-0.15, -0.18, 1.22), "lens": 32},
 }
 
 
@@ -750,6 +860,11 @@ def vote_objects(vote_plate: dict) -> list:
 
 
 def hide_all_food(scene_objs: dict) -> None:
+    materials = scene_objs["materials"]
+    reset_principled(materials["butter_pan"], (0.95, 0.84, 0.32), 0.42)
+    reset_principled(materials["garlic_pan"], (0.93, 0.90, 0.78), 0.55)
+    reset_principled(materials["pasta"], (0.90, 0.78, 0.38), 0.48)
+    reset_principled(materials["pasta_cooked"], (0.93, 0.84, 0.52), 0.28)
     show(scene_objs["butter"], False)
     scene_objs["butter"].scale = Vector(scene_objs["butter_rest_scale"])
     for slice_obj in scene_objs["garlic_slices"]:
@@ -768,7 +883,7 @@ def hide_all_food(scene_objs: dict) -> None:
         location, scale = scene_objs["chop_rest"]["pieces"][piece.name]
         piece.location = Vector(location)
         piece.scale = Vector(scale)
-    for key in ("pasta_pot", "pasta_in_pan", "plated"):
+    for key in ("pasta_pot", "pasta_in_pan", "plated", "plated_garlic"):
         for obj in scene_objs[key]:
             show(obj, False)
     for obj in scene_objs["pasta_pot"]:
@@ -783,7 +898,7 @@ def hide_all_food(scene_objs: dict) -> None:
         obj.location = Vector(location)
         obj.scale = Vector(scale)
     show_group(scene_objs["ingredient_rings"].values(), False)
-    for key in ("steam", "bubbles", "salt_grains", "sizzle", "parsley_bits"):
+    for key in ("steam", "bubbles", "salt_grains", "sizzle", "butter_foam", "parsley_bits"):
         show_group(scene_objs[key], False)
     for grain in scene_objs["salt_grains"]:
         grain.scale = Vector(scene_objs["salt_rest_scale"])
@@ -837,6 +952,29 @@ def keyframe(obj, frame: int, location=None, rotation=None, scale=None) -> None:
 def clear_animation() -> None:
     for obj in bpy.data.objects:
         obj.animation_data_clear()
+    for material in bpy.data.materials:
+        material.animation_data_clear()
+        if material.node_tree:
+            material.node_tree.animation_data_clear()
+
+
+def animate_camera_push(scene_objs: dict, camera_name: str, frames: int, amount: float = 0.10) -> None:
+    spec = CAMERAS.get(camera_name, CAMERAS["wide_kitchen"])
+    cam = scene_objs["camera"]
+    start = Vector(spec["location"])
+    target = Vector(spec["target"])
+    direction = target - start
+    if direction.length > 0.001:
+        direction.normalize()
+    end = start + direction * amount
+    cam.location = start
+    look_at(cam, spec["target"])
+    rot_start = tuple(cam.rotation_euler)
+    cam.location = end
+    look_at(cam, spec["target"])
+    rot_end = tuple(cam.rotation_euler)
+    keyframe(cam, 1, location=tuple(start), rotation=rot_start)
+    keyframe(cam, frames, location=tuple(end), rotation=rot_end)
 
 
 def animate_rise(objects, frames: int, start, rise: float, drift: float = 0.04, cycles: int = 3) -> None:
@@ -1124,11 +1262,14 @@ def animate_taste_pov(scene_objs: dict, frames: int, dish: str | None) -> None:
     plate = scene_objs["plate"]
     show_nico(scene_objs, False)
     show(scene_objs["pot"], False)
+    show_group(scene_objs["pot_handles"], False)
     show(scene_objs["water"], False)
     show(scene_objs["pan"], False)
     show(scene_objs["pan_in"], False)
+    show(scene_objs["pan_handle"], False)
     show(plate, True)
     show_group(scene_objs["plated"], True)
+    show_group(scene_objs["plated_garlic"], True)
     show(scene_objs["parsley"], True)
     show(taste["hand_r"], True)
     show(taste["hand_l"], True)
@@ -1211,6 +1352,7 @@ def animate_shot(
     vote: dict | None = None,
     ingredient_cues: list[dict] | None = None,
     dish: str | None = None,
+    camera_name: str | None = None,
 ) -> None:
     frames = max(2, int(float(shot["duration"]) * fps))
     action = ACTION_ALIASES.get(shot["action"], shot["action"])
@@ -1218,13 +1360,17 @@ def animate_shot(
     arm_r = scene_objs["arm_r"]
     arm_l = scene_objs["arm_l"]
     vote = vote or {}
+    materials = scene_objs["materials"]
     clear_animation()
     hide_all_food(scene_objs)
     show(scene_objs["pot"], True)
+    show_group(scene_objs["pot_handles"], True)
     show(scene_objs["water"], True)
     show(scene_objs["pan"], True)
     show(scene_objs["pan_in"], True)
+    show(scene_objs["pan_handle"], True)
     show(scene_objs["plate"], True)
+    animate_camera_push(scene_objs, camera_name or shot.get("camera", "wide_kitchen"), frames)
     scene_objs["plate"].location = Vector((-0.7, 1.45, 0.96))
     scene_objs["plate"].rotation_euler = Euler((0, 0, 0))
     show_nico(scene_objs, True)
@@ -1251,9 +1397,11 @@ def animate_shot(
         show_nico(scene_objs, False)
         show(scene_objs["plate"], False)
         show(scene_objs["pot"], False)
+        show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["pan"], False)
         show(scene_objs["pan_in"], False)
+        show(scene_objs["pan_handle"], False)
         animate_pop_in(scene_objs["ingredients"], frames, scene_objs["ingredient_rest"])
         cues = ingredient_cues or fallback_ingredient_cues(
             list(scene_objs["ingredient_groups"]),
@@ -1272,12 +1420,16 @@ def animate_shot(
         show_nico(scene_objs, False)
         show(scene_objs["pan"], False)
         show(scene_objs["pan_in"], False)
+        show(scene_objs["pan_handle"], False)
         show(scene_objs["plate"], False)
         animate_pasta_into_pot(scene_objs["pasta_strands"], frames)
-        keyframe(scene_objs["water"], 1, scale=(1, 1, 0.7))
-        keyframe(scene_objs["water"], frames // 2, scale=(1.04, 1.04, 1.2))
-        keyframe(scene_objs["water"], frames, scale=(1, 1, 1.15))
-        animate_bubbles(scene_objs["bubbles"], frames, (0.35, 1.55, 1.28), 0.12)
+        keyframe_principled(materials["pasta"], 1, color=(0.90, 0.78, 0.38), roughness=0.48)
+        keyframe_principled(materials["pasta"], frames, color=(0.93, 0.84, 0.50), roughness=0.30)
+        keyframe(scene_objs["water"], 1, scale=(1, 1, 0.85))
+        keyframe(scene_objs["water"], frames // 3, scale=(1.06, 1.06, 1.28))
+        keyframe(scene_objs["water"], (frames * 2) // 3, scale=(0.98, 0.98, 1.18))
+        keyframe(scene_objs["water"], frames, scale=(1.03, 1.03, 1.22))
+        animate_bubbles(scene_objs["bubbles"], frames, (0.35, 1.55, 1.29), 0.14)
         animate_rise(scene_objs["steam"], frames, (0.35, 1.55, 1.34), 0.42)
         animate_fall(
             scene_objs["salt_grains"],
@@ -1290,25 +1442,35 @@ def animate_shot(
     elif action == "melt_butter":
         show_nico(scene_objs, False)
         show(scene_objs["pot"], False)
+        show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["plate"], False)
         show(scene_objs["butter"], True)
         rest = scene_objs["butter_rest_scale"]
+        melt = max(2, frames // 3)
+        foam = max(melt + 2, (frames * 2) // 3)
         keyframe(scene_objs["butter"], 1, scale=rest)
+        keyframe(scene_objs["butter"], melt, scale=(rest[0] * 1.35, rest[1] * 1.35, rest[2] * 0.55))
         keyframe(
             scene_objs["butter"],
             frames,
-            scale=(rest[0] * 1.6, rest[1] * 1.6, rest[2] * 0.35),
+            scale=(rest[0] * 1.85, rest[1] * 1.85, rest[2] * 0.22),
         )
+        keyframe_principled(materials["butter_pan"], 1, color=(0.95, 0.84, 0.32), roughness=0.42)
+        keyframe_principled(materials["butter_pan"], melt, color=(0.96, 0.82, 0.28), roughness=0.22)
+        keyframe_principled(materials["butter_pan"], frames, color=(0.98, 0.80, 0.22), roughness=0.12)
         animate_flicker(scene_objs["sizzle"], frames, (0.78, 1.52, 1.12), 0.10)
+        animate_rise(scene_objs["butter_foam"], frames, (0.78, 1.52, 1.12), 0.06, drift=0.03, cycles=4)
         animate_rise(scene_objs["steam"][:5], frames, (0.78, 1.52, 1.16), 0.20)
     elif action == "chop_garlic":
         show_nico(scene_objs, False)
         show(scene_objs["plate"], False)
         show(scene_objs["pot"], False)
+        show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["pan"], False)
         show(scene_objs["pan_in"], False)
+        show(scene_objs["pan_handle"], False)
         show(scene_objs["chop_clove"], True)
         show(scene_objs["knife"], True)
         show(scene_objs["knife_handle"], True)
@@ -1356,12 +1518,16 @@ def animate_shot(
     elif action == "cook_garlic":
         show_nico(scene_objs, False)
         show(scene_objs["pot"], False)
+        show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["plate"], False)
         show(scene_objs["butter"], True)
         rest = scene_objs["butter_rest_scale"]
-        scene_objs["butter"].scale = Vector((rest[0] * 1.6, rest[1] * 1.6, rest[2] * 0.35))
+        scene_objs["butter"].scale = Vector((rest[0] * 1.85, rest[1] * 1.85, rest[2] * 0.22))
+        keyframe_principled(materials["butter_pan"], 1, color=(0.98, 0.80, 0.22), roughness=0.12)
         show_group(scene_objs["garlic_slices"], True)
+        keyframe_principled(materials["garlic_pan"], 1, color=(0.93, 0.90, 0.78), roughness=0.55)
+        keyframe_principled(materials["garlic_pan"], frames, color=(0.90, 0.74, 0.38), roughness=0.32)
         for index, slice_obj in enumerate(scene_objs["garlic_slices"]):
             angle = index * (math.tau / len(scene_objs["garlic_slices"]))
             start = (0.78 + math.cos(angle) * 0.06, 1.52 + math.sin(angle) * 0.05, 1.11)
@@ -1369,13 +1535,20 @@ def animate_shot(
             keyframe(slice_obj, 1, location=start, rotation=(0, 0, angle))
             keyframe(slice_obj, frames, location=end, rotation=(0, 0, angle + 1.8))
         animate_flicker(scene_objs["sizzle"], frames, (0.78, 1.52, 1.13), 0.09)
+        animate_rise(scene_objs["butter_foam"][:5], frames, (0.78, 1.52, 1.12), 0.05, drift=0.025, cycles=3)
         animate_rise(scene_objs["steam"][:6], frames, (0.78, 1.52, 1.17), 0.22)
     elif action == "toss_pasta":
         show_nico(scene_objs, False)
         show(scene_objs["pot"], False)
+        show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["plate"], False)
         show(scene_objs["butter"], True)
+        rest = scene_objs["butter_rest_scale"]
+        scene_objs["butter"].scale = Vector((rest[0] * 1.85, rest[1] * 1.85, rest[2] * 0.22))
+        keyframe_principled(materials["butter_pan"], 1, color=(0.98, 0.80, 0.22), roughness=0.12)
+        keyframe_principled(materials["garlic_pan"], 1, color=(0.90, 0.74, 0.38), roughness=0.32)
+        keyframe_principled(materials["pasta_cooked"], 1, color=(0.93, 0.84, 0.52), roughness=0.22)
         show_group(scene_objs["garlic_slices"], True)
         show_group(scene_objs["pasta_in_pan"], True)
         keyframe(scene_objs["pan"], 1, rotation=(0, 0, 0))
@@ -1392,9 +1565,11 @@ def animate_shot(
     elif action == "hold_plate_vote":
         show(scene_objs["plate"], False)
         show(scene_objs["pot"], False)
+        show_group(scene_objs["pot_handles"], False)
         show(scene_objs["water"], False)
         show(scene_objs["pan"], False)
         show(scene_objs["pan_in"], False)
+        show(scene_objs["pan_handle"], False)
         show_vote_plate(scene_objs["vote_a"], dish_kind(vote.get("a")), True)
         show_vote_plate(scene_objs["vote_b"], dish_kind(vote.get("b")), True)
         keyframe(nico, 1, location=(-0.15, 0.38, 0.0), rotation=(0, 0, math.radians(-3)))
@@ -1431,13 +1606,24 @@ def animate_shot(
     bpy.context.scene.frame_set(1)
 
 
+def set_eevee_engine(scene, requested: str) -> str:
+    candidates = []
+    for name in (requested, "BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+        if name and name not in candidates:
+            candidates.append(name)
+    last_error = None
+    for name in candidates:
+        try:
+            scene.render.engine = name
+            return name
+        except TypeError as exc:
+            last_error = exc
+    raise RuntimeError(f"No Eevee engine available: {last_error}")
+
+
 def configure_render(job: dict) -> None:
     scene = bpy.context.scene
-    engine = job.get("engine", "BLENDER_EEVEE")
-    try:
-        scene.render.engine = engine
-    except TypeError:
-        scene.render.engine = "BLENDER_EEVEE"
+    set_eevee_engine(scene, str(job.get("engine", "BLENDER_EEVEE")))
     scene.render.resolution_x = int(job["width"])
     scene.render.resolution_y = int(job["height"])
     scene.render.resolution_percentage = int(job.get("resolution_percentage", 100))
@@ -1446,7 +1632,7 @@ def configure_render(job: dict) -> None:
     scene.render.use_overwrite = True
     if hasattr(scene.render, "threads_mode"):
         scene.render.threads_mode = "FIXED"
-        scene.render.threads = 2
+        scene.render.threads = max(1, int(job.get("threads", 2)))
     if hasattr(scene.render.image_settings, "media_type"):
         scene.render.image_settings.media_type = "VIDEO"
     scene.render.image_settings.file_format = "FFMPEG"
@@ -1499,10 +1685,16 @@ def main() -> None:
 
     for shot in job["shots"]:
         set_camera(scene_objs, shot["camera"])
-        animate_shot(scene_objs, shot, int(job["fps"]), vote, ingredient_cues, dish)
+        animate_shot(scene_objs, shot, int(job["fps"]), vote, ingredient_cues, dish, shot.get("camera"))
         render_shot(output_dir, shot["id"])
         print(f"Rendered shot {shot['id']}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        sys.exit(1)
