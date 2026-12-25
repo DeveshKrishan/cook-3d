@@ -20,6 +20,8 @@ def find_blender(configured: str = "blender") -> str:
         shutil.which("blender") or "",
         "/Applications/Blender.app/Contents/MacOS/Blender",
         "/opt/homebrew/bin/blender",
+        "/usr/local/bin/blender",
+        "/opt/blender/blender",
     ]
     for candidate in candidates:
         if candidate and Path(candidate).exists():
@@ -37,6 +39,7 @@ def render_shots(
     profiler: MemoryProfiler | None = None,
     words: list[dict] | None = None,
     audio_path: Path | None = None,
+    only_shots: list[str] | None = None,
 ) -> Path:
     pipeline = load_pipeline_config()
     series = load_series_config()
@@ -65,6 +68,7 @@ def render_shots(
         "resolution_percentage": int(
             render_cfg.get("preview_resolution_percentage" if preview else "resolution_percentage", 100)
         ),
+        "threads": int(render_cfg.get("threads", 2)),
         "series_id": series.get("id", "cook"),
         "asset_pack": series.get("asset_pack", "kitchen"),
         "host_name": series.get("host_name", "chef dev"),
@@ -72,6 +76,7 @@ def render_shots(
         "dish": recipe.get("dish") or recipe.get("subject") or "",
         "ingredient_cues": ingredient_cues,
         "shots": recipe["shots"],
+        "only_shots": list(only_shots or []),
     }
     job_path = shots_dir / "render_job.json"
     job_path.write_text(json.dumps(job, indent=2), encoding="utf-8")

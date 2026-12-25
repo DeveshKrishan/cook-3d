@@ -18,13 +18,15 @@ def blender_available() -> bool:
         shutil.which("blender"),
         "/Applications/Blender.app/Contents/MacOS/Blender",
         "/opt/homebrew/bin/blender",
+        "/usr/local/bin/blender",
+        "/opt/blender/blender",
     ]
     return any(candidate and Path(candidate).exists() for candidate in candidates)
 
 
 def blender_running() -> bool:
     try:
-        output = subprocess.check_output(["pgrep", "-f", "Blender"], text=True, stderr=subprocess.DEVNULL)
+        output = subprocess.check_output(["pgrep", "-if", "blender"], text=True, stderr=subprocess.DEVNULL)
     except (subprocess.CalledProcessError, FileNotFoundError):
         return False
     return bool(output.strip())

@@ -31,6 +31,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--topic", help="Topic label used with --init-series.")
     parser.add_argument("--preview", action="store_true", help="Use fewer Eevee samples.")
     parser.add_argument("--skip-render", action="store_true", help="Reuse existing shot mp4s.")
+    parser.add_argument(
+        "--only-shots",
+        help="Comma-separated shot ids to re-render. Other existing shot mp4s are kept.",
+    )
     parser.add_argument("--upload", action="store_true", help="Upload after a successful local render.")
     parser.add_argument(
         "--profile-memory",
@@ -91,6 +95,7 @@ def main() -> None:
 
     if not args.skip_render:
         with profiler.stage("render"):
+            only_shots = [part.strip() for part in (args.only_shots or "").split(",") if part.strip()]
             render_shots(
                 episode,
                 episode_path,
@@ -99,6 +104,7 @@ def main() -> None:
                 profiler=profiler,
                 words=words,
                 audio_path=audio_path,
+                only_shots=only_shots or None,
             )
 
     with profiler.stage("compose"):

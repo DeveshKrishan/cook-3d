@@ -13,7 +13,7 @@ This repo borrows the Shorts edit and publish path from `reddit-tts-video`: Edge
 - `recipes/day01.yaml` — Day 1 garlic butter pasta
 - `configs/pipeline.yaml` — resolution, TTS, render, memory, `series.active`
 
-Agent rules live in `AGENTS.md`, `.grok/rules/`, `.grok/skills/`, and `.grok/agents/short-builder.md`. Cooking shots must match real food behavior; see `.grok/rules/food-accuracy.md`.
+Agent rules live in `AGENTS.md`, `.grok/rules/`, `.grok/skills/`, `.grok/agents/short-builder.md`, and `.grok/agents/verifier.md`. Cooking shots must match real food behavior; see `.grok/rules/food-accuracy.md`. After a preview, the verifier extracts stills and writes `output/<id>/verification.md`.
 
 ## Pipeline
 
@@ -52,6 +52,7 @@ Useful flags:
 
 - `--preview` uses fewer Eevee samples
 - `--skip-render` reuses existing shot mp4s
+- `--only-shots hook,boil` re-renders just those shot ids and keeps the rest
 - `--profile-memory` writes `output/<id>/memory.json` with per-stage RSS
 - `--series` selects a series pack
 - `--init-series` creates a new pack from `series/_template`
