@@ -338,9 +338,9 @@ def build_vote_plate(prefix: str, colors: dict) -> dict:
     rice.scale = (1.35, 1.35, 0.55)
     egg_white = add_cylinder(f"{prefix}EggWhite", (0, 0, 0), 0.088, 0.016, colors["egg"])
     yolk = add_uv_sphere(f"{prefix}Yolk", (0, 0, 0), 0.046, colors["yolk"])
-    parent_local(rice, plate, (0.0, 0.0, 0.048))
-    parent_local(egg_white, plate, (0.03, -0.02, 0.092))
-    parent_local(yolk, plate, (0.03, -0.02, 0.118))
+    parent_local(rice, plate, (0.0, 0.0, 0.052))
+    parent_local(egg_white, plate, (0.02, -0.01, 0.098))
+    parent_local(yolk, plate, (0.02, -0.01, 0.124))
     rice_bits = []
     for index in range(9):
         angle = index * (math.tau / 9)
