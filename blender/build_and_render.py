@@ -412,7 +412,7 @@ def add_gas_burner(prefix: str, origin, colors: dict) -> dict:
             f"{prefix}Flame{index}",
             location,
             0.026 if inner else 0.038,
-            0.16 if inner else 0.18,
+            0.20 if inner else 0.24,
             material,
         )
         flames.append(flame)
@@ -443,9 +443,9 @@ def build_taste_props(colors: dict) -> dict:
     for index in range(4):
         strand = add_cylinder(
             f"TasteBite{index}",
-            (0.00 + index * 0.012, 1.16, 1.12),
-            0.006,
-            0.09,
+            (0.00 + index * 0.012, 1.18, 1.12),
+            0.007,
+            0.11,
             colors["pasta_cooked"],
         )
         strand.rotation_euler = Euler((math.radians(82), 0, math.radians(index * 12 - 18)))
@@ -554,8 +554,8 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "yolk": mat("yolk", (0.98, 0.48, 0.04)),
         "generic": mat("generic", (0.55, 0.72, 0.42)),
         "glow": mat_glow("glow", (1.0, 0.86, 0.18), 10.0),
-        "flame_outer": mat_fire("flame_outer", (1.0, 0.36, 0.04), 4.2),
-        "flame_inner": mat_fire("flame_inner", (0.08, 0.52, 1.0), 6.2),
+        "flame_outer": mat_fire("flame_outer", (1.0, 0.42, 0.02), 6.4),
+        "flame_inner": mat_fire("flame_inner", (0.05, 0.42, 1.0), 8.0),
         "napkin": mat("napkin", (0.96, 0.96, 0.94), 0.7),
     }
 
@@ -1159,26 +1159,26 @@ def animate_pasta_into_pot(strands, frames: int) -> None:
             stiff_rot = (math.radians(4 + index * 0.4), 0.0, yaw)
             enter_loc = (pot_x + fan * 0.75, pot_y + 0.008, 1.36 + segment * 0.055)
             enter_rot = (math.radians(28 + segment * 16 + index), 0.0, yaw)
-            curve = (segment - 1) * 0.05
+            curve = (segment - 1) * 0.07
             soft_loc = (
                 pot_x + fan * 1.15 + curve,
-                pot_y + math.sin(index * 0.8 + segment) * 0.04,
-                1.292 + (0.018 if segment == 2 else 0.008 if segment == 1 else 0.0),
+                pot_y + math.sin(index * 0.8 + segment) * 0.055,
+                1.292 + (0.022 if segment == 2 else 0.010 if segment == 1 else 0.0),
             )
             soft_rot = (
-                math.radians(88 + segment * 4),
-                math.radians(segment * 10 - 10),
-                yaw + math.radians(segment * 18),
+                math.radians(62 + segment * 22),
+                math.radians(segment * 24 - 24),
+                yaw + math.radians(segment * 34),
             )
             done_loc = (
-                pot_x + fan * 1.2 + curve * 1.1,
-                pot_y + math.cos(index * 0.7 + segment) * 0.045,
-                1.286 + (0.012 if segment else 0.0),
+                pot_x + fan * 1.2 + curve * 1.2,
+                pot_y + math.cos(index * 0.7 + segment) * 0.06,
+                1.286 + (0.016 if segment else 0.0),
             )
             done_rot = (
-                math.radians(92 + segment * 3),
-                math.radians(14 + segment * 8),
-                yaw + math.radians(26 + segment * 16),
+                math.radians(58 + segment * 26),
+                math.radians(18 + segment * 20),
+                yaw + math.radians(30 + segment * 32),
             )
             keyframe(obj, stiff_frame, location=stiff_loc, rotation=stiff_rot, scale=(1.0, 1.0, 1.0))
             keyframe(obj, enter_frame, location=enter_loc, rotation=enter_rot, scale=(1.0, 1.0, 1.0))
@@ -1212,8 +1212,8 @@ def animate_bubbles(objects, frames: int, origin, rise: float = 0.10) -> None:
     span = max(2, frames - 1)
     for index, obj in enumerate(objects):
         phase = index / max(1, len(objects))
-        x = origin[0] + ((index % 4) - 1.5) * 0.035
-        y = origin[1] + ((index % 3) - 1) * 0.03
+        x = origin[0] + ((index % 6) - 2.5) * 0.038
+        y = origin[1] + ((index % 5) - 2) * 0.032
         for cycle in range(cycles):
             cycle_start = 1 + int(span * cycle / cycles)
             cycle_end = 1 + int(span * (cycle + 1) / cycles)
@@ -1221,7 +1221,7 @@ def animate_bubbles(objects, frames: int, origin, rise: float = 0.10) -> None:
             pop = min(cycle_end, appear + max(1, (cycle_end - appear) * 2 // 3))
             keyframe(obj, cycle_start, location=(x, y, origin[2]), scale=(0.2, 0.2, 0.2))
             keyframe(obj, appear, location=(x, y, origin[2] + 0.01), scale=(0.7, 0.7, 0.7))
-            keyframe(obj, pop, location=(x, y, origin[2] + rise), scale=(1.25, 1.25, 1.25))
+            keyframe(obj, pop, location=(x, y, origin[2] + rise), scale=(1.7, 1.7, 1.7))
             keyframe(obj, cycle_end, location=(x, y, origin[2] + rise + 0.02), scale=(0.05, 0.05, 0.05))
 
 
@@ -1459,9 +1459,9 @@ def animate_taste_pov(scene_objs: dict, frames: int, dish: str | None) -> None:
     for obj in bite:
         keyframe_visible(obj, 1, False)
         keyframe_visible(obj, scoop, True)
-        keyframe(obj, scoop, location=(-0.12, 1.24, 1.12), scale=tuple(obj.scale))
-        keyframe(obj, lift, location=(-0.12, 1.12, 1.22))
-        keyframe(obj, bite_frame, location=(-0.14, 1.00, 1.30))
+        keyframe(obj, scoop, location=(-0.12, 1.26, 1.13), scale=tuple(obj.scale))
+        keyframe(obj, lift, location=(-0.12, 1.16, 1.24))
+        keyframe(obj, bite_frame, location=(-0.14, 1.04, 1.32))
         keyframe_visible(obj, min(frames, bite_frame + 2), False)
 
     napkin_low = (-0.30, 0.96, 1.04)
