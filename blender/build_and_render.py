@@ -336,34 +336,37 @@ def build_vote_plate(prefix: str, colors: dict) -> dict:
 
     rice = add_uv_sphere(f"{prefix}Rice", (0, 0, 0), 0.118, colors["rice"])
     rice.scale = (1.42, 1.38, 0.78)
-    egg_white = add_uv_sphere(f"{prefix}EggWhite", (0, 0, 0), 0.078, colors["egg"])
-    egg_white.scale = (1.18, 1.05, 0.28)
-    yolk = add_uv_sphere(f"{prefix}Yolk", (0, 0, 0), 0.042, colors["yolk"])
+    egg_white = add_uv_sphere(f"{prefix}EggWhite", (0, 0, 0), 0.086, colors["egg"])
+    egg_white.scale = (1.22, 1.08, 0.34)
+    yolk = add_uv_sphere(f"{prefix}Yolk", (0, 0, 0), 0.044, colors["yolk"])
     parent_local(rice, plate, (0.0, 0.0, 0.108))
-    parent_local(egg_white, plate, (0.012, -0.008, 0.168))
-    parent_local(yolk, plate, (0.012, -0.008, 0.196))
+    parent_local(egg_white, plate, (0.012, -0.008, 0.214))
+    parent_local(yolk, plate, (0.012, -0.008, 0.248))
     rice_bits = []
     for index in range(22):
-        ring = 0.055 + (index % 3) * 0.038
+        ring = 0.072 + (index % 3) * 0.036
         angle = index * (math.tau / 11) + (0.18 if index >= 11 else 0.0)
-        height = 0.092 + (index % 4) * 0.016
+        mound_x = 0.118 * 1.42
+        mound_z = 0.118 * 0.78
+        radial = min(0.96, ring / mound_x)
+        height = 0.108 + mound_z * math.sqrt(max(0.04, 1.0 - radial * radial)) + 0.012
         grain = add_cube(
             f"{prefix}RiceBit{index}",
             (0, 0, 0),
-            (0.022, 0.011, 0.009),
+            (0.024, 0.012, 0.010),
             colors["rice_grain"],
         )
         parent_local(
             grain,
             plate,
             (math.cos(angle) * ring, math.sin(angle) * ring * 0.92, height),
-            rotation=(math.radians(12), math.radians(8), angle),
+            rotation=(math.radians(18), math.radians(10), angle),
         )
         rice_bits.append(grain)
     onion_bits = []
-    for index, offset in enumerate(((-0.07, 0.05), (0.08, 0.04), (-0.03, -0.08), (0.05, -0.07))):
+    for index, offset in enumerate(((-0.09, 0.06), (0.10, 0.05), (-0.04, -0.10), (0.06, -0.09))):
         onion = add_uv_sphere(f"{prefix}Onion{index}", (0, 0, 0), 0.014, colors["parsley"])
-        parent_local(onion, plate, (offset[0], offset[1], 0.128))
+        parent_local(onion, plate, (offset[0], offset[1], 0.168))
         onion_bits.append(onion)
 
     pasta = add_pasta_bundle(f"{prefix}Pasta", (0, 0, 0), colors["pasta"], 6)
@@ -545,9 +548,9 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "sizzle": mat("sizzle", (0.98, 0.86, 0.28), 0.25),
         "toast": mat("toast", (0.72, 0.42, 0.14)),
         "cheese": mat("cheese", (0.98, 0.74, 0.12)),
-        "rice": mat("rice", (0.90, 0.80, 0.52), 0.62),
-        "rice_grain": mat("rice_grain", (0.96, 0.90, 0.68), 0.48),
-        "egg": mat("egg", (1.0, 0.99, 0.96), 0.28),
+        "rice": mat("rice", (0.94, 0.86, 0.58), 0.55),
+        "rice_grain": mat("rice_grain", (0.99, 0.94, 0.74), 0.42),
+        "egg": mat("egg", (1.0, 1.0, 0.98), 0.22),
         "yolk": mat("yolk", (0.98, 0.48, 0.04)),
         "generic": mat("generic", (0.55, 0.72, 0.42)),
         "glow": mat_glow("glow", (1.0, 0.86, 0.18), 10.0),
@@ -873,6 +876,15 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     stove_glow.data.color = (1.0, 0.55, 0.18)
     stove_glow.data.shadow_soft_size = 0.25
 
+    bpy.ops.object.light_add(type="POINT", location=(0.42, -1.15, 1.72))
+    vote_fill = bpy.context.active_object
+    vote_fill.name = "VoteFill"
+    vote_fill.data.energy = 28
+    vote_fill.data.color = (1.0, 0.94, 0.82)
+    vote_fill.data.shadow_soft_size = 0.35
+    vote_fill.hide_render = True
+    vote_fill.hide_viewport = True
+
     world = bpy.data.worlds.new("KitchenWorld")
     bpy.context.scene.world = world
     world.use_nodes = True
@@ -938,6 +950,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "materials": colors,
         "vote_a": vote_a,
         "vote_b": vote_b,
+        "vote_fill": vote_fill,
         "salt": salt,
         "burner_l": burner_l,
         "burner_r": burner_r,
@@ -1030,6 +1043,7 @@ def hide_all_food(scene_objs: dict) -> None:
     show_group(vote_objects(scene_objs["vote_a"]), False)
     show_group(vote_objects(scene_objs["vote_b"]), False)
     hide_taste_props(scene_objs["taste"])
+    show(scene_objs["vote_fill"], False)
     for burner in (scene_objs["burner_l"], scene_objs["burner_r"]):
         for flame in burner["flames"]:
             location, scale, rotation = burner["rest"][flame.name]
@@ -1705,6 +1719,7 @@ def animate_shot(
         show(scene_objs["pan_handle"], False)
         show_vote_plate(scene_objs["vote_a"], dish_kind(vote.get("a")), True)
         show_vote_plate(scene_objs["vote_b"], dish_kind(vote.get("b")), True)
+        show(scene_objs["vote_fill"], True)
         keyframe(nico, 1, location=(-0.15, 0.38, 0.0), rotation=(0, 0, math.radians(-3)))
         keyframe(nico, frames // 3, location=(-0.15, 0.22, 0.02), rotation=(0, 0, 0))
         keyframe(nico, frames, location=(-0.15, 0.20, 0.0), rotation=(0, 0, math.radians(3)))
