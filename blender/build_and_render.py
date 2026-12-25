@@ -219,8 +219,8 @@ def add_boil_pasta(prefix: str, origin, material, count: int = 7, segments: int 
             piece = add_cylinder(
                 f"{prefix}{index}_{segment}",
                 (x, origin[1], origin[2] + segment * 0.108),
-                0.010,
-                0.110,
+                0.0065,
+                0.112,
                 material,
             )
             strand.append(piece)
@@ -438,7 +438,7 @@ def build_taste_props(colors: dict) -> dict:
     spoon_handle = add_cube("SpoonHandle", (0.02, 0.98, 1.10), (0.008, 0.09, 0.006), colors["metal"])
     spoon_bowl = add_uv_sphere("SpoonBowl", (0.02, 1.12, 1.10), 0.028, colors["metal"])
     spoon_bowl.scale = (1.0, 1.25, 0.28)
-    napkin = add_cube("Napkin", (-0.28, 0.98, 1.10), (0.11, 0.09, 0.008), colors["napkin"])
+    napkin = add_cube("Napkin", (-0.28, 0.98, 1.10), (0.068, 0.052, 0.006), colors["napkin"])
     bite = []
     for index in range(4):
         strand = add_cylinder(
@@ -708,7 +708,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     }
 
     steam = add_puffs("Steam", (0.35, 1.55, 1.38), colors["steam"], 8, 0.018, 0.05)
-    bubbles = add_puffs("Bubble", (0.35, 1.55, 1.292), colors["bubble"], 12, 0.034, 0.10)
+    bubbles = add_puffs("Bubble", (0.35, 1.55, 1.292), colors["bubble"], 18, 0.028, 0.12)
     salt_grains = [
         add_cube(f"SaltGrain{index}", (-0.34, 1.42, 1.28), (0.014, 0.014, 0.014), colors["salt"])
         for index in range(7)
@@ -728,19 +728,13 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     chop_clove = add_uv_sphere("ChopClove", (-0.58, 1.42, 1.05), 0.075, colors["garlic"])
     chop_clove.scale = (1.2, 0.82, 0.72)
     chop_pieces = []
-    piece_offsets = (
-        (-0.70, 1.36, 1.012, 1.1, 0.7, 0.22),
-        (-0.64, 1.39, 1.012, 0.9, 0.85, 0.20),
-        (-0.57, 1.35, 1.012, 1.2, 0.65, 0.24),
-        (-0.50, 1.40, 1.012, 0.85, 0.9, 0.18),
-        (-0.68, 1.45, 1.012, 1.0, 0.75, 0.21),
-        (-0.60, 1.47, 1.012, 1.15, 0.6, 0.23),
-        (-0.53, 1.44, 1.012, 0.95, 0.8, 0.19),
-        (-0.46, 1.37, 1.012, 1.05, 0.7, 0.20),
-    )
-    for index, (x, y, z, sx, sy, sz) in enumerate(piece_offsets):
-        piece = add_uv_sphere(f"ChopPiece{index}", (x, y, z), 0.016, colors["garlic"])
-        piece.scale = (sx, sy, sz)
+    for index in range(16):
+        angle = index * (math.tau / 8) + (0.22 if index >= 8 else 0.0)
+        ring = 0.028 + (index % 4) * 0.016
+        x = -0.58 + math.cos(angle) * ring
+        y = 1.41 + math.sin(angle) * ring * 0.72
+        piece = add_uv_sphere(f"ChopPiece{index}", (x, y, 1.012), 0.010, colors["garlic"])
+        piece.scale = (0.85 + (index % 3) * 0.08, 0.62 + (index % 2) * 0.10, 0.28)
         piece.rotation_euler = Euler((0.2, 0.1 * index, 0.35 * index))
         chop_pieces.append(piece)
     chop_rest = {
@@ -1188,8 +1182,8 @@ def animate_pasta_into_pot(strands, frames: int) -> None:
             )
             keyframe(obj, stiff_frame, location=stiff_loc, rotation=stiff_rot, scale=(1.0, 1.0, 1.0))
             keyframe(obj, enter_frame, location=enter_loc, rotation=enter_rot, scale=(1.0, 1.0, 1.0))
-            keyframe(obj, soft_frame, location=soft_loc, rotation=soft_rot, scale=(1.22, 1.22, 0.78))
-            keyframe(obj, done_frame, location=done_loc, rotation=done_rot, scale=(1.28, 1.28, 0.70))
+            keyframe(obj, soft_frame, location=soft_loc, rotation=soft_rot, scale=(1.08, 1.08, 0.62))
+            keyframe(obj, done_frame, location=done_loc, rotation=done_rot, scale=(1.12, 1.12, 0.55))
             if done_frame < frames:
                 bob = 0.01 if (index + segment) % 2 == 0 else -0.006
                 keyframe(
@@ -1197,7 +1191,7 @@ def animate_pasta_into_pot(strands, frames: int) -> None:
                     frames,
                     location=(done_loc[0], done_loc[1], done_loc[2] + bob),
                     rotation=done_rot,
-                    scale=(1.28, 1.28, 0.70),
+                    scale=(1.12, 1.12, 0.55),
                 )
 
 
@@ -1371,8 +1365,8 @@ def animate_ingredient_highlights(scene_objs: dict, cues: list[dict], fps: int, 
             keyframe_visible(ring, end, False)
         for obj in objects:
             location, scale = rest_map[obj.name]
-            lifted = (location[0], location[1], location[2] + 0.08)
-            bigger = (scale[0] * 1.18, scale[1] * 1.18, scale[2] * 1.18)
+            lifted = (location[0], location[1], location[2] + 0.12)
+            bigger = (scale[0] * 1.28, scale[1] * 1.28, scale[2] * 1.28)
             keyframe(obj, start, location=location, scale=scale)
             keyframe(obj, peak, location=lifted, scale=bigger)
             keyframe(obj, end, location=location, scale=scale)
@@ -1640,7 +1634,7 @@ def animate_shot(
                 scale=(clove_scale[0] * shrink, clove_scale[1] * shrink, clove_scale[2] * max(0.35, shrink)),
             )
             for index, piece in enumerate(scene_objs["chop_pieces"]):
-                if index > chop + 1:
+                if index > (chop + 1) * 3:
                     continue
                 location, scale = scene_objs["chop_rest"]["pieces"][piece.name]
                 show(piece, True)
