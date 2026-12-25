@@ -335,7 +335,7 @@ def build_vote_plate(prefix: str, colors: dict) -> dict:
     parent_local(bread_t, plate, (0.0, 0.0, 0.080), rotation=(0, 0, math.radians(10)))
 
     rice = add_uv_sphere(f"{prefix}Rice", (0, 0, 0), 0.125, colors["rice"])
-    rice.scale = (1.22, 1.22, 0.48)
+    rice.scale = (1.35, 1.35, 0.55)
     egg_white = add_cylinder(f"{prefix}EggWhite", (0, 0, 0), 0.088, 0.016, colors["egg"])
     yolk = add_uv_sphere(f"{prefix}Yolk", (0, 0, 0), 0.046, colors["yolk"])
     parent_local(rice, plate, (0.0, 0.0, 0.048))
