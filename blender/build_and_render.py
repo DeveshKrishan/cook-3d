@@ -415,10 +415,14 @@ def add_gas_burner(prefix: str, origin, colors: dict) -> dict:
 
 
 def build_taste_props(colors: dict) -> dict:
-    hand_r = add_uv_sphere("TasteHandR", (-0.02, 0.92, 1.08), 0.042, colors["skin"])
-    hand_r.scale = (0.85, 1.15, 0.7)
-    hand_l = add_uv_sphere("TasteHandL", (-0.28, 0.92, 1.08), 0.042, colors["skin"])
-    hand_l.scale = (0.85, 1.15, 0.7)
+    hand_r = add_uv_sphere("TasteHandR", (-0.02, 0.92, 1.08), 0.038, colors["skin"])
+    hand_r.scale = (0.9, 1.2, 0.72)
+    hand_l = add_uv_sphere("TasteHandL", (-0.28, 0.92, 1.08), 0.038, colors["skin"])
+    hand_l.scale = (0.9, 1.2, 0.72)
+    finger_r = add_cube("TasteFingerR", (-0.02, 0.97, 1.08), (0.012, 0.028, 0.010), colors["skin"])
+    finger_l = add_cube("TasteFingerL", (-0.28, 0.97, 1.08), (0.012, 0.028, 0.010), colors["skin"])
+    parent(finger_r, hand_r)
+    parent(finger_l, hand_l)
     fork_handle = add_cube("ForkHandle", (0.02, 0.98, 1.10), (0.012, 0.11, 0.008), colors["metal"])
     fork_neck = add_cube("ForkNeck", (0.02, 1.10, 1.10), (0.018, 0.02, 0.008), colors["metal"])
     fork_tines = []
@@ -434,9 +438,9 @@ def build_taste_props(colors: dict) -> dict:
         strand = add_cylinder(
             f"TasteBite{index}",
             (0.00 + index * 0.012, 1.16, 1.12),
-            0.007,
-            0.07,
-            colors["pasta"],
+            0.006,
+            0.09,
+            colors["pasta_cooked"],
         )
         strand.rotation_euler = Euler((math.radians(82), 0, math.radians(index * 12 - 18)))
         bite.append(strand)
@@ -445,6 +449,8 @@ def build_taste_props(colors: dict) -> dict:
     props = {
         "hand_r": hand_r,
         "hand_l": hand_l,
+        "finger_r": finger_r,
+        "finger_l": finger_l,
         "fork": [fork_handle, fork_neck, *fork_tines],
         "spoon": [spoon_handle, spoon_bowl],
         "napkin": napkin,
@@ -455,6 +461,8 @@ def build_taste_props(colors: dict) -> dict:
     objects = [
         hand_r,
         hand_l,
+        finger_r,
+        finger_l,
         napkin,
         *props["fork"],
         *props["spoon"],
@@ -474,6 +482,8 @@ def build_taste_props(colors: dict) -> dict:
 def hide_taste_props(taste: dict) -> None:
     show(taste["hand_r"], False)
     show(taste["hand_l"], False)
+    show(taste["finger_r"], False)
+    show(taste["finger_l"], False)
     show_group(taste["fork"], False)
     show_group(taste["spoon"], False)
     show(taste["napkin"], False)
@@ -593,17 +603,20 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         slice_obj.scale = (1.7, 1.15, 0.38)
         garlic_slices.append(slice_obj)
     garlic = garlic_slices[0]
-    pasta_in_pan = add_cooked_pasta("PastaPan", (0.78, 1.52, 1.145), colors["pasta_cooked"], 8)
+    pasta_in_pan = add_cooked_pasta("PastaPan", (0.78, 1.52, 1.145), colors["pasta_cooked"], 14)
     plate = add_cylinder("Plate", (-0.7, 1.45, 0.96), 0.22, 0.03, colors["plate"])
-    plated = add_cooked_pasta("PlatedPasta", (-0.7, 1.45, 1.07), colors["pasta_cooked"], 9)
-    parsley = add_uv_sphere("ParsleyBit", (-0.7, 1.45, 1.12), 0.018, colors["parsley"])
-    parsley.scale = (1.3, 0.55, 0.7)
+    plated = add_cooked_pasta("PlatedPasta", (-0.7, 1.45, 1.07), colors["pasta_cooked"], 16)
+    parsley = add_uv_sphere("ParsleyBit", (-0.7, 1.45, 1.12), 0.008, colors["parsley"])
+    parsley.scale = (1.4, 0.45, 0.55)
     plated_parsley = [parsley]
-    for index, (dx, dy) in enumerate(
-        ((-0.06, 0.03), (0.05, 0.04), (-0.03, -0.05), (0.07, -0.02), (0.01, 0.06), (-0.08, -0.01), (0.03, -0.06))
-    ):
-        fleck = add_uv_sphere(f"PlatedParsley{index}", (-0.7 + dx, 1.45 + dy, 1.125), 0.014, colors["parsley"])
-        fleck.scale = (1.4, 0.5, 0.65)
+    parsley_offsets = (
+        (-0.06, 0.03), (0.05, 0.04), (-0.03, -0.05), (0.07, -0.02), (0.01, 0.06),
+        (-0.08, -0.01), (0.03, -0.06), (-0.02, 0.02), (0.04, 0.01), (-0.05, -0.03),
+        (0.06, 0.05), (-0.01, -0.07), (0.02, 0.07), (-0.07, 0.04), (0.08, -0.04),
+    )
+    for index, (dx, dy) in enumerate(parsley_offsets):
+        fleck = add_uv_sphere(f"PlatedParsley{index}", (-0.7 + dx, 1.45 + dy, 1.125), 0.007, colors["parsley"])
+        fleck.scale = (1.5, 0.4, 0.5)
         plated_parsley.append(fleck)
         parent(fleck, plate)
     plated_garlic = []
@@ -611,10 +624,10 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         bit = add_uv_sphere(
             f"PlatedGarlic{index}",
             (-0.80 + index * 0.038, 1.41 + (index % 2) * 0.03, 1.118),
-            0.022,
+            0.014,
             colors["garlic_pan"],
         )
-        bit.scale = (1.35, 0.85, 0.28)
+        bit.scale = (1.4, 0.8, 0.24)
         plated_garlic.append(bit)
         parent(bit, plate)
     for obj in plated:
@@ -1383,6 +1396,8 @@ def animate_taste_pov(scene_objs: dict, frames: int, dish: str | None) -> None:
     keyframe_principled(scene_objs["materials"]["pasta_cooked"], 1, color=(0.95, 0.84, 0.40), roughness=0.08)
     show(taste["hand_r"], True)
     show(taste["hand_l"], True)
+    show(taste["finger_r"], True)
+    show(taste["finger_l"], True)
     show(taste["napkin"], True)
     show_group(taste["fork"], utensil == "fork")
     show_group(taste["spoon"], utensil == "spoon")
