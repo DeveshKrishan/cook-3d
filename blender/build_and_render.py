@@ -335,7 +335,7 @@ def build_vote_plate(prefix: str, colors: dict) -> dict:
     parent_local(bread_t, plate, (0.0, 0.0, 0.080), rotation=(0, 0, math.radians(10)))
 
     rice = add_uv_sphere(f"{prefix}Rice", (0, 0, 0), 0.125, colors["rice"])
-    rice.scale = (1.35, 1.35, 0.55)
+    rice.scale = (1.58, 1.58, 0.62)
     egg_white = add_cylinder(f"{prefix}EggWhite", (0, 0, 0), 0.088, 0.016, colors["egg"])
     yolk = add_uv_sphere(f"{prefix}Yolk", (0, 0, 0), 0.046, colors["yolk"])
     parent_local(rice, plate, (0.0, 0.0, 0.052))
@@ -542,8 +542,8 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "sizzle": mat("sizzle", (0.98, 0.86, 0.28), 0.25),
         "toast": mat("toast", (0.72, 0.42, 0.14)),
         "cheese": mat("cheese", (0.98, 0.74, 0.12)),
-        "rice": mat("rice", (0.90, 0.82, 0.52)),
-        "rice_grain": mat("rice_grain", (0.92, 0.82, 0.48)),
+        "rice": mat("rice", (0.97, 0.95, 0.88)),
+        "rice_grain": mat("rice_grain", (0.98, 0.96, 0.90)),
         "egg": mat("egg", (0.98, 0.96, 0.90)),
         "yolk": mat("yolk", (0.98, 0.48, 0.04)),
         "generic": mat("generic", (0.55, 0.72, 0.42)),
