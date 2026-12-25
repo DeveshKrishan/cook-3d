@@ -24,7 +24,7 @@ def _argv_after_dash() -> list[str]:
 def clear_scene() -> None:
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
-    for block in (bpy.data.meshes, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
+    for block in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
         for item in list(block):
             block.remove(item)
 
@@ -163,33 +163,49 @@ def add_pasta_bundle(prefix: str, origin, material, count: int = 8) -> list:
     return strands
 
 
+def add_noodle(name: str, points: list[tuple[float, float, float]], material, radius: float = 0.006) -> bpy.types.Object:
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = radius
+    curve.bevel_resolution = 1
+    curve.resolution_u = 6
+    spline = curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(points) - 1)
+    for index, point in enumerate(points):
+        bezier = spline.bezier_points[index]
+        bezier.co = point
+        bezier.handle_left_type = "AUTO"
+        bezier.handle_right_type = "AUTO"
+    obj = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(material)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.convert(target="MESH")
+    mesh_obj = bpy.context.active_object
+    mesh_obj.name = name
+    return mesh_obj
+
+
 def add_cooked_pasta(prefix: str, origin, material, count: int = 8) -> list:
-    """Soft cooked strands built from three thin bent cylinders. Cheap, no curves."""
+    """Soft cooked noodles as lightweight converted curves."""
     pieces = []
     for index in range(count):
         angle = index * (math.tau / count)
-        x = origin[0] + math.cos(angle) * 0.03
-        y = origin[1] + math.sin(angle) * 0.024
-        z = origin[2] + (index % 3) * 0.006
-        first = add_cylinder(f"{prefix}{index}a", (x, y, z), 0.0065, 0.13, material)
-        first.rotation_euler = Euler((math.radians(82), math.radians(18), angle))
-        second = add_cylinder(
-            f"{prefix}{index}b",
-            (x + math.cos(angle + 0.9) * 0.05, y + math.sin(angle + 0.9) * 0.035, z + 0.01),
-            0.0065,
-            0.12,
-            material,
-        )
-        second.rotation_euler = Euler((math.radians(48), math.radians(-28), angle + 1.1))
-        third = add_cylinder(
-            f"{prefix}{index}c",
-            (x + math.cos(angle + 1.8) * 0.04, y + math.sin(angle + 1.8) * 0.03, z + 0.016),
-            0.0065,
-            0.11,
-            material,
-        )
-        third.rotation_euler = Euler((math.radians(70), math.radians(22), angle + 2.0))
-        pieces.extend((first, second, third))
+        wave = 0.018 + (index % 3) * 0.004
+        z = origin[2] + (index % 3) * 0.005
+        points = []
+        for step in range(5):
+            t = step / 4
+            points.append(
+                (
+                    origin[0] + math.cos(angle) * (0.02 + t * 0.09) + math.sin(t * 6 + index) * wave,
+                    origin[1] + math.sin(angle) * (0.015 + t * 0.07) + math.cos(t * 5 + index) * wave,
+                    z + math.sin(t * math.pi) * 0.012,
+                )
+            )
+        pieces.append(add_noodle(f"{prefix}{index}", points, material, 0.0055))
     return pieces
 
 
@@ -1364,7 +1380,7 @@ def animate_taste_pov(scene_objs: dict, frames: int, dish: str | None) -> None:
     show_group(scene_objs["plated_garlic"], True)
     show_group(scene_objs["plated_parsley"], True)
     keyframe_principled(scene_objs["materials"]["garlic_pan"], 1, color=(0.90, 0.74, 0.30), roughness=0.28)
-    keyframe_principled(scene_objs["materials"]["pasta_cooked"], 1, color=(0.94, 0.82, 0.42), roughness=0.12)
+    keyframe_principled(scene_objs["materials"]["pasta_cooked"], 1, color=(0.95, 0.84, 0.40), roughness=0.08)
     show(taste["hand_r"], True)
     show(taste["hand_l"], True)
     show(taste["napkin"], True)
