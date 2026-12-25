@@ -369,11 +369,12 @@ def add_gas_burner(prefix: str, origin, colors: dict) -> dict:
     for index in range(10):
         angle = index * (math.tau / 10)
         inner = index < 5
-        radius = 0.158 if inner else 0.218
+        radius = 0.162 if inner else 0.222
+        # Bias flames toward the camera so orange and blue stay visible in front of the pot.
         location = (
             origin[0] + math.cos(angle) * radius,
-            origin[1] + math.sin(angle) * radius,
-            origin[2] + (0.085 if inner else 0.105),
+            origin[1] + math.sin(angle) * radius - 0.03,
+            origin[2] + (0.09 if inner else 0.11),
         )
         material = colors["flame_inner"] if inner else colors["flame_outer"]
         flame = add_cone(
@@ -501,8 +502,8 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "tile": mat("tile", (0.82, 0.74, 0.62), 0.4),
         "wood": mat("wood", (0.46, 0.30, 0.18), 0.6),
         "label": mat("label", (0.72, 0.22, 0.18)),
-        "steam": mat("steam", (0.90, 0.92, 0.94), 0.2),
-        "bubble": mat_glow("bubble", (0.82, 0.94, 1.0), 1.8),
+        "steam": mat("steam", (0.96, 0.97, 0.98), 0.15),
+        "bubble": mat_glow("bubble", (0.95, 0.98, 1.0), 3.2),
         "sizzle": mat("sizzle", (0.98, 0.86, 0.28), 0.25),
         "toast": mat("toast", (0.72, 0.42, 0.14)),
         "cheese": mat("cheese", (0.98, 0.74, 0.12)),
@@ -663,7 +664,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     }
 
     steam = add_puffs("Steam", (0.35, 1.55, 1.38), colors["steam"], 8, 0.018, 0.05)
-    bubbles = add_puffs("Bubble", (0.35, 1.55, 1.285), colors["bubble"], 10, 0.028, 0.09)
+    bubbles = add_puffs("Bubble", (0.35, 1.55, 1.292), colors["bubble"], 12, 0.034, 0.10)
     salt_grains = [
         add_cube(f"SaltGrain{index}", (-0.34, 1.42, 1.28), (0.014, 0.014, 0.014), colors["salt"])
         for index in range(7)
@@ -1113,7 +1114,7 @@ def animate_pasta_into_pot(strands, frames: int) -> None:
             soft_loc = (
                 pot_x + fan * 1.15 + curve,
                 pot_y + math.sin(index * 0.8 + segment) * 0.04,
-                1.255 + (0.012 if segment == 1 else 0.0),
+                1.292 + (0.018 if segment == 2 else 0.008 if segment == 1 else 0.0),
             )
             soft_rot = (
                 math.radians(88 + segment * 4),
@@ -1123,7 +1124,7 @@ def animate_pasta_into_pot(strands, frames: int) -> None:
             done_loc = (
                 pot_x + fan * 1.2 + curve * 1.1,
                 pot_y + math.cos(index * 0.7 + segment) * 0.045,
-                1.228,
+                1.286 + (0.012 if segment else 0.0),
             )
             done_rot = (
                 math.radians(92 + segment * 3),
@@ -1505,7 +1506,7 @@ def animate_shot(
         keyframe(scene_objs["water"], frames // 3, scale=(1.06, 1.06, 1.28))
         keyframe(scene_objs["water"], (frames * 2) // 3, scale=(0.98, 0.98, 1.18))
         keyframe(scene_objs["water"], frames, scale=(1.03, 1.03, 1.22))
-        animate_bubbles(scene_objs["bubbles"], frames, (0.35, 1.55, 1.292), 0.07)
+        animate_bubbles(scene_objs["bubbles"], frames, (0.35, 1.55, 1.298), 0.05)
         animate_rise(scene_objs["steam"], frames, (0.35, 1.55, 1.36), 0.38)
         animate_fall(
             scene_objs["salt_grains"],
