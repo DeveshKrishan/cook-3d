@@ -334,33 +334,36 @@ def build_vote_plate(prefix: str, colors: dict) -> dict:
     parent_local(cheese, plate, (0.0, 0.0, 0.056))
     parent_local(bread_t, plate, (0.0, 0.0, 0.080), rotation=(0, 0, math.radians(10)))
 
-    rice = add_uv_sphere(f"{prefix}Rice", (0, 0, 0), 0.125, colors["rice"])
-    rice.scale = (1.58, 1.58, 0.62)
-    egg_white = add_cylinder(f"{prefix}EggWhite", (0, 0, 0), 0.088, 0.016, colors["egg"])
-    yolk = add_uv_sphere(f"{prefix}Yolk", (0, 0, 0), 0.046, colors["yolk"])
-    parent_local(rice, plate, (0.0, 0.0, 0.052))
-    parent_local(egg_white, plate, (0.02, -0.01, 0.098))
-    parent_local(yolk, plate, (0.02, -0.01, 0.124))
+    rice = add_uv_sphere(f"{prefix}Rice", (0, 0, 0), 0.118, colors["rice"])
+    rice.scale = (1.42, 1.38, 0.78)
+    egg_white = add_uv_sphere(f"{prefix}EggWhite", (0, 0, 0), 0.078, colors["egg"])
+    egg_white.scale = (1.18, 1.05, 0.28)
+    yolk = add_uv_sphere(f"{prefix}Yolk", (0, 0, 0), 0.042, colors["yolk"])
+    parent_local(rice, plate, (0.0, 0.0, 0.108))
+    parent_local(egg_white, plate, (0.012, -0.008, 0.168))
+    parent_local(yolk, plate, (0.012, -0.008, 0.196))
     rice_bits = []
-    for index in range(9):
-        angle = index * (math.tau / 9)
+    for index in range(22):
+        ring = 0.055 + (index % 3) * 0.038
+        angle = index * (math.tau / 11) + (0.18 if index >= 11 else 0.0)
+        height = 0.092 + (index % 4) * 0.016
         grain = add_cube(
             f"{prefix}RiceBit{index}",
             (0, 0, 0),
-            (0.018, 0.012, 0.008),
+            (0.022, 0.011, 0.009),
             colors["rice_grain"],
         )
         parent_local(
             grain,
             plate,
-            (math.cos(angle) * 0.07, math.sin(angle) * 0.06, 0.07),
-            rotation=(0, 0, angle),
+            (math.cos(angle) * ring, math.sin(angle) * ring * 0.92, height),
+            rotation=(math.radians(12), math.radians(8), angle),
         )
         rice_bits.append(grain)
     onion_bits = []
-    for index, offset in enumerate(((-0.05, 0.04), (0.06, 0.03), (-0.02, -0.06))):
-        onion = add_uv_sphere(f"{prefix}Onion{index}", (0, 0, 0), 0.012, colors["parsley"])
-        parent_local(onion, plate, (offset[0], offset[1], 0.078))
+    for index, offset in enumerate(((-0.07, 0.05), (0.08, 0.04), (-0.03, -0.08), (0.05, -0.07))):
+        onion = add_uv_sphere(f"{prefix}Onion{index}", (0, 0, 0), 0.014, colors["parsley"])
+        parent_local(onion, plate, (offset[0], offset[1], 0.128))
         onion_bits.append(onion)
 
     pasta = add_pasta_bundle(f"{prefix}Pasta", (0, 0, 0), colors["pasta"], 6)
@@ -542,9 +545,9 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "sizzle": mat("sizzle", (0.98, 0.86, 0.28), 0.25),
         "toast": mat("toast", (0.72, 0.42, 0.14)),
         "cheese": mat("cheese", (0.98, 0.74, 0.12)),
-        "rice": mat("rice", (0.97, 0.95, 0.88)),
-        "rice_grain": mat("rice_grain", (0.98, 0.96, 0.90)),
-        "egg": mat("egg", (0.98, 0.96, 0.90)),
+        "rice": mat("rice", (0.90, 0.80, 0.52), 0.62),
+        "rice_grain": mat("rice_grain", (0.96, 0.90, 0.68), 0.48),
+        "egg": mat("egg", (1.0, 0.99, 0.96), 0.28),
         "yolk": mat("yolk", (0.98, 0.48, 0.04)),
         "generic": mat("generic", (0.55, 0.72, 0.42)),
         "glow": mat_glow("glow", (1.0, 0.86, 0.18), 10.0),
@@ -1713,7 +1716,7 @@ def animate_shot(
         keyframe(arm_r, (frames * 2) // 3, rotation=(math.radians(-136), 0, math.radians(-30)))
         keyframe(arm_l, frames, rotation=(math.radians(-140), 0, math.radians(32)))
         keyframe(arm_r, frames, rotation=(math.radians(-140), 0, math.radians(-32)))
-        plate_tilt = (math.radians(78), 0, 0)
+        plate_tilt = (math.radians(64), 0, 0)
         plate_a = scene_objs["vote_a"]["plate"]
         plate_b = scene_objs["vote_b"]["plate"]
         keyframe(plate_a, 1, location=(-0.44, -0.46, 1.28), rotation=plate_tilt)
