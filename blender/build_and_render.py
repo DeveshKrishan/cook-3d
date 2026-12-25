@@ -595,24 +595,24 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         parent(obj, plate)
     parent(parsley, plate)
 
-    pasta_box = add_cube("PastaBox", (-0.92, 1.42, 1.14), (0.09, 0.06, 0.16), colors["pasta"])
-    pasta_label = add_cube("PastaLabel", (-0.92, 1.355, 1.14), (0.065, 0.012, 0.06), colors["label"])
+    pasta_box = add_cube("PastaBox", (-0.84, 1.42, 1.14), (0.08, 0.055, 0.15), colors["pasta"])
+    pasta_label = add_cube("PastaLabel", (-0.84, 1.355, 1.14), (0.058, 0.012, 0.055), colors["label"])
     pasta_sticks = []
-    for index, dx in enumerate((-0.03, 0.0, 0.03)):
-        stick = add_cylinder(f"PastaStick{index}", (-0.92 + dx, 1.42, 1.34), 0.008, 0.16, colors["pasta"])
+    for index, dx in enumerate((-0.025, 0.0, 0.025)):
+        stick = add_cylinder(f"PastaStick{index}", (-0.84 + dx, 1.42, 1.33), 0.008, 0.15, colors["pasta"])
         pasta_sticks.append(stick)
-    butter_stick = add_cube("ButterStick", (-0.70, 1.42, 1.04), (0.13, 0.055, 0.045), colors["butter"])
-    butter_wrap = add_cube("ButterWrap", (-0.70, 1.42, 1.04), (0.05, 0.058, 0.048), colors["wrapper"])
-    garlic_bulb = add_uv_sphere("GarlicBulb", (-0.50, 1.42, 1.08), 0.095, colors["garlic"])
+    butter_stick = add_cube("ButterStick", (-0.66, 1.42, 1.04), (0.11, 0.05, 0.042), colors["butter"])
+    butter_wrap = add_cube("ButterWrap", (-0.66, 1.42, 1.04), (0.042, 0.053, 0.045), colors["wrapper"])
+    garlic_bulb = add_uv_sphere("GarlicBulb", (-0.48, 1.42, 1.08), 0.088, colors["garlic"])
     garlic_bulb.scale = (1.05, 0.95, 0.88)
-    garlic_clove = add_uv_sphere("GarlicClove", (-0.40, 1.38, 1.03), 0.038, colors["garlic"])
+    garlic_clove = add_uv_sphere("GarlicClove", (-0.39, 1.38, 1.03), 0.034, colors["garlic"])
     garlic_clove.scale = (1.25, 0.72, 0.62)
-    garlic_clove_b = add_uv_sphere("GarlicCloveB", (-0.58, 1.38, 1.03), 0.034, colors["garlic"])
+    garlic_clove_b = add_uv_sphere("GarlicCloveB", (-0.56, 1.38, 1.03), 0.032, colors["garlic"])
     garlic_clove_b.scale = (1.2, 0.7, 0.58)
-    salt = add_cylinder("Salt", (-0.28, 1.42, 1.14), 0.048, 0.20, colors["salt"])
-    salt_cap = add_cylinder("SaltCap", (-0.28, 1.42, 1.26), 0.052, 0.04, colors["black"])
-    salt_hole = add_cylinder("SaltHole", (-0.28, 1.42, 1.282), 0.012, 0.012, colors["black"])
-    parsley_bunch = add_uv_sphere("ParsleyBunch", (-0.10, 1.42, 1.08), 0.055, colors["parsley"])
+    salt = add_cylinder("Salt", (-0.30, 1.42, 1.14), 0.044, 0.18, colors["salt"])
+    salt_cap = add_cylinder("SaltCap", (-0.30, 1.42, 1.25), 0.048, 0.036, colors["black"])
+    salt_hole = add_cylinder("SaltHole", (-0.30, 1.42, 1.270), 0.011, 0.011, colors["black"])
+    parsley_bunch = add_uv_sphere("ParsleyBunch", (-0.14, 1.42, 1.08), 0.05, colors["parsley"])
     parsley_leaves = [parsley_bunch]
     for index, (dx, dy, dz, radius) in enumerate(
         (
@@ -625,7 +625,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     ):
         leaf = add_uv_sphere(
             f"ParsleyLeaf{index}",
-            (-0.10 + dx, 1.42 + dy, 1.08 + dz),
+            (-0.14 + dx, 1.42 + dy, 1.08 + dz),
             radius,
             colors["parsley"],
         )
@@ -655,11 +655,11 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "parsley": parsley_leaves,
     }
     ingredient_rings = {
-        "pasta": add_cylinder("GlowPasta", (-0.92, 1.42, 0.978), 0.12, 0.014, colors["glow"]),
-        "butter": add_cylinder("GlowButter", (-0.70, 1.42, 0.978), 0.12, 0.014, colors["glow"]),
-        "garlic": add_cylinder("GlowGarlic", (-0.50, 1.41, 0.978), 0.13, 0.014, colors["glow"]),
-        "salt": add_cylinder("GlowSalt", (-0.28, 1.42, 0.978), 0.10, 0.014, colors["glow"]),
-        "parsley": add_cylinder("GlowParsley", (-0.10, 1.41, 0.978), 0.12, 0.014, colors["glow"]),
+        "pasta": add_cylinder("GlowPasta", (-0.84, 1.42, 0.978), 0.11, 0.014, colors["glow"]),
+        "butter": add_cylinder("GlowButter", (-0.66, 1.42, 0.978), 0.11, 0.014, colors["glow"]),
+        "garlic": add_cylinder("GlowGarlic", (-0.48, 1.41, 0.978), 0.12, 0.014, colors["glow"]),
+        "salt": add_cylinder("GlowSalt", (-0.30, 1.42, 0.978), 0.09, 0.014, colors["glow"]),
+        "parsley": add_cylinder("GlowParsley", (-0.14, 1.41, 0.978), 0.11, 0.014, colors["glow"]),
     }
 
     steam = add_puffs("Steam", (0.35, 1.55, 1.38), colors["steam"], 8, 0.018, 0.05)
@@ -906,7 +906,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
 CAMERAS = {
     "wide_kitchen": {"location": (-0.02, -3.95, 1.48), "target": (-0.05, 1.15, 1.00), "lens": 31},
     "counter_close": {"location": (-0.55, 0.05, 2.42), "target": (-0.55, 1.42, 1.05), "lens": 28},
-    "ingredients_table": {"location": (-0.50, -0.28, 1.98), "target": (-0.50, 1.42, 1.08), "lens": 30},
+    "ingredients_table": {"location": (-0.49, -0.78, 2.16), "target": (-0.49, 1.42, 1.08), "lens": 28},
     "board_chop": {"location": (-0.50, 0.78, 1.48), "target": (-0.56, 1.41, 1.06), "lens": 38},
     "stove_close": {"location": (0.35, 0.22, 1.88), "target": (0.35, 1.55, 1.24), "lens": 34},
     "pan_close": {"location": (0.78, 0.42, 1.78), "target": (0.78, 1.52, 1.12), "lens": 36},
@@ -984,7 +984,7 @@ def hide_all_food(scene_objs: dict) -> None:
         show_group(scene_objs[key], False)
     for grain in scene_objs["salt_grains"]:
         grain.scale = Vector(scene_objs["salt_rest_scale"])
-        grain.location = Vector((-0.28, 1.42, 1.30))
+        grain.location = Vector((-0.30, 1.42, 1.30))
     show_group(vote_objects(scene_objs["vote_a"]), False)
     show_group(vote_objects(scene_objs["vote_b"]), False)
     hide_taste_props(scene_objs["taste"])
@@ -1315,8 +1315,8 @@ def animate_ingredient_highlights(scene_objs: dict, cues: list[dict], fps: int, 
             keyframe_visible(ring, end, False)
         for obj in objects:
             location, scale = rest_map[obj.name]
-            lifted = (location[0], location[1], location[2] + 0.11)
-            bigger = (scale[0] * 1.38, scale[1] * 1.38, scale[2] * 1.38)
+            lifted = (location[0], location[1], location[2] + 0.08)
+            bigger = (scale[0] * 1.18, scale[1] * 1.18, scale[2] * 1.18)
             keyframe(obj, start, location=location, scale=scale)
             keyframe(obj, peak, location=lifted, scale=bigger)
             keyframe(obj, end, location=location, scale=scale)
@@ -1492,14 +1492,6 @@ def animate_shot(
             float(shot["duration"]),
         )
         animate_ingredient_highlights(scene_objs, cues, fps, frames)
-        animate_fall(
-            scene_objs["salt_grains"],
-            frames,
-            1.34,
-            1.18,
-            (-0.28, 1.42, 1.30),
-            rest_scale=scene_objs["salt_rest_scale"],
-        )
     elif action == "boil_pasta":
         show_nico(scene_objs, False)
         show(scene_objs["pan"], False)
