@@ -450,23 +450,24 @@ def add_garlic_clove(name: str, location, length: float, material, rotation=None
     return obj
 
 
-def add_garlic_slice(name: str, location, radius: float, material, gold: bool = False) -> bpy.types.Object:
-    """Thin crosswise clove slice: oval, flatter on the inner face, slightly irregular."""
-    segs = 14
+def add_garlic_slice(name: str, location, radius: float, material, gold: bool = False, rim=None) -> bpy.types.Object:
+    """Thin crosswise clove slice: oval cut face, papery rim, slightly irregular."""
+    segs = 16
     verts = []
     faces = []
+    mat_ids = []
     # Real thin garlic slices are about 1-2 mm. Keep a visible cut edge without turning the slice into a chip.
-    thickness = max(0.0026, radius * 0.08)
+    thickness = max(0.0022, radius * 0.055)
     seed = sum(ord(char) for char in name) % 17
     for z in (-thickness, thickness):
         for seg in range(segs):
             angle = seg / segs * math.tau
-            wobble = 1.0 + 0.06 * math.sin(seg * 1.7 + seed)
-            inner = 0.70 if math.cos(angle) < 0.0 else 1.0
+            wobble = 1.0 + 0.05 * math.sin(seg * 1.7 + seed)
+            inner = 0.62 if math.cos(angle) < 0.0 else 1.0
             verts.append(
                 (
                     math.cos(angle) * radius * inner * wobble,
-                    math.sin(angle) * radius * 0.62 * wobble,
+                    math.sin(angle) * radius * 0.48 * wobble,
                     z,
                 )
             )
@@ -474,23 +475,31 @@ def add_garlic_slice(name: str, location, radius: float, material, gold: bool = 
         a = seg
         b = (seg + 1) % segs
         faces.append((a, b, segs + b, segs + a))
+        mat_ids.append(1 if rim is not None else 0)
     faces.append(tuple(range(segs - 1, -1, -1)))
+    mat_ids.append(0)
     faces.append(tuple(range(segs, segs * 2)))
+    mat_ids.append(0)
     # A second, slightly smaller face reads as the cut flesh inside the papery rim.
     flesh = len(verts)
-    face_z = thickness * 1.05
+    face_z = thickness * 1.08
     for seg in range(segs):
         angle = seg / segs * math.tau
-        inner = 0.70 if math.cos(angle) < 0.0 else 1.0
+        inner = 0.62 if math.cos(angle) < 0.0 else 1.0
         verts.append(
             (
                 math.cos(angle) * radius * inner * 0.78,
-                math.sin(angle) * radius * 0.62 * 0.78,
+                math.sin(angle) * radius * 0.48 * 0.78,
                 face_z,
             )
         )
     faces.append(tuple(range(flesh, flesh + segs)))
+    mat_ids.append(0)
     obj = mesh_object(name, verts, faces, location, material, smooth=False)
+    if rim is not None:
+        obj.data.materials.append(rim)
+        for poly, mat_id in zip(obj.data.polygons, mat_ids):
+            poly.material_index = mat_id
     if gold:
         obj.scale = (1.0, 1.0, 1.0)
     return obj
@@ -1127,62 +1136,61 @@ def add_plated_pasta(prefix: str, origin, material, count: int = 40) -> list:
         path = cooked_noodle_path(
             index,
             origin,
-            0.112,
-            0.054,
+            0.128,
+            0.032,
             samples=32,
             spill=False,
             floor=floor,
         )
         objects.append(add_noodle_strand(f"{prefix}{index}", path, material, origin=origin))
     for index in range(6):
-        path = drape_noodle_path(index, origin, 0.136, 0.054)
+        path = drape_noodle_path(index, origin, 0.148, 0.032)
         objects.append(add_noodle_strand(f"{prefix}Drape{index}", path, material, origin=origin))
     return objects
 
 
 def _boil_stiff_path(index: int, origin, count: int, samples: int = 22) -> list[tuple[float, float, float]]:
-    fan = (index - (count - 1) / 2) * 0.014
+    fan = (index - (count - 1) / 2) * 0.012
+    lean = ((index % 5) - 2) * 0.006
     points = []
     for sample in range(samples):
         t = sample / (samples - 1)
-        points.append((origin[0] + fan, origin[1], origin[2] + t * 0.30))
+        points.append((origin[0] + fan + lean * t, origin[1] + lean * 0.4 * t, origin[2] + t * 0.30))
     return points
 
 
 def _boil_soft_path(index: int, origin, count: int, samples: int = 22) -> list[tuple[float, float, float]]:
-    """Cooked strand that bends at the water and drapes into the pot."""
-    fan = (index - (count - 1) / 2) * 0.018
+    """Cooked strand that lies soft and curved in the boiling water."""
     points = []
+    water_z = origin[2] - 0.175
+    heading = index * 0.73
+    radius = 0.045 + (index % 5) * 0.016
     for sample in range(samples):
         t = sample / (samples - 1)
-        sag = math.sin(t * math.pi)
+        heading += 0.38 + 0.08 * math.sin(t * 5.0 + index)
+        radius = 0.040 + 0.075 * math.sin(t * math.pi) + 0.012 * (index % 3)
         points.append(
             (
-                origin[0] + fan + 0.055 * math.sin(t * 4.8 + index) + 0.018 * math.sin(t * 9.0 + index),
-                origin[1] + 0.048 * math.cos(t * 4.1 + index * 0.7),
-                origin[2] - 0.205 + 0.055 * sag + 0.018 * math.sin(t * 7.2 + index) + t * 0.02,
+                origin[0] + math.cos(heading) * radius + 0.012 * math.sin(t * 7.0 + index),
+                origin[1] + math.sin(heading) * radius * 0.88,
+                water_z + 0.012 * math.sin(t * 6.0 + index) + (0.018 if t < 0.12 or t > 0.88 else 0.0),
             )
         )
     return points
 
 
 def add_boil_pasta(prefix: str, origin, material, count: int = 9, segments: int = 3) -> tuple[list, list]:
-    """Dry thin strands with a Soft shape key so they can sag and flow in the pot."""
+    """Dry stiff strands plus a separate softened mesh that can swap in while cooking."""
     strands = []
     objects = []
     for index in range(count):
         stiff = _boil_stiff_path(index, origin, count)
         soft = _boil_soft_path(index, origin, count)
-        obj = add_noodle_strand(f"{prefix}{index}", stiff, material, radius=0.0032, origin=origin)
-        obj.shape_key_add(name="Basis")
-        soft_key = obj.shape_key_add(name="Soft")
-        origin_vec = Vector(origin)
-        soft_local = [Vector(point) - origin_vec for point in soft]
-        soft_verts, _faces = noodle_mesh_data(soft_local, radius=0.0032)
-        for vert_index, coord in enumerate(soft_verts):
-            soft_key.data[vert_index].co = coord
-        strands.append([obj])
+        obj = add_noodle_strand(f"{prefix}{index}", stiff, material, radius=0.0044, origin=origin)
+        cooked = add_noodle_strand(f"{prefix}Soft{index}", soft, material, radius=0.0046, origin=origin)
+        strands.append([obj, cooked])
         objects.append(obj)
+        objects.append(cooked)
     return strands, objects
 
 
@@ -1265,15 +1273,15 @@ def add_pleated_crown(name: str, location, radius: float, depth: float, pleats: 
 def add_chef_hat(material) -> bpy.types.Object:
     """Original low-poly toque: band, pleated crown, and puffed overhanging top."""
     band = add_cylinder("ChefHatBand", (0.0, 0.0, 1.648), 0.190, 0.086, material)
-    crown = add_pleated_crown("ChefHatCrown", (0.0, 0.0, 1.748), 0.188, 0.118, 36, material)
-    puff = add_uv_sphere("ChefHatPuff", (0.0, 0.0, 1.888), 0.248, material)
-    puff.scale = (1.46, 1.40, 0.70)
+    crown = add_pleated_crown("ChefHatCrown", (0.0, 0.0, 1.790), 0.186, 0.200, 28, material)
+    puff = add_uv_sphere("ChefHatPuff", (0.0, 0.0, 1.930), 0.230, material)
+    puff.scale = (1.38, 1.32, 0.58)
     lobes = []
     for index in range(12):
         theta = index * math.tau / 12 + math.pi / 12
         lobe = add_uv_sphere(
             f"ChefHatLobe{index}",
-            (math.cos(theta) * 0.176, math.sin(theta) * 0.168, 1.878),
+            (math.cos(theta) * 0.176, math.sin(theta) * 0.168, 1.918),
             0.090,
             material,
         )
@@ -1414,8 +1422,8 @@ def dish_kind(option: dict | None) -> str:
 
 
 def build_vote_plate(prefix: str, colors: dict) -> dict:
-    plate = add_cylinder(f"{prefix}Plate", (0, 0, 0), 0.23, 0.028, colors["plate"])
-    rim = add_cylinder(f"{prefix}Rim", (0, 0, 0), 0.235, 0.012, colors["rim"])
+    plate = add_cylinder(f"{prefix}Plate", (0, 0, 0), 0.28, 0.028, colors["plate"])
+    rim = add_cylinder(f"{prefix}Rim", (0, 0, 0), 0.285, 0.012, colors["rim"])
     parent_local(rim, plate, (0.0, 0.0, -0.01))
 
     bread_b = add_cube(f"{prefix}BreadB", (0, 0, 0), (0.112, 0.086, 0.012), colors["toast"])
@@ -1584,17 +1592,17 @@ def build_taste_props(colors: dict) -> dict:
     )
     arm_r = add_cylinder(
         "TasteArmR",
-        (hand_r_loc[0], hand_r_loc[1] - 0.24, hand_r_loc[2] - 0.018),
-        0.020,
-        0.48,
+        (hand_r_loc[0], hand_r_loc[1] - 0.10, hand_r_loc[2] - 0.018),
+        0.016,
+        0.16,
         colors["shirt"],
     )
     arm_r.rotation_euler = Euler((math.radians(90), 0.0, 0.0))
     arm_l = add_cylinder(
         "TasteArmL",
-        (hand_l_loc[0], hand_l_loc[1] - 0.24, hand_l_loc[2] - 0.018),
-        0.020,
-        0.48,
+        (hand_l_loc[0], hand_l_loc[1] - 0.10, hand_l_loc[2] - 0.018),
+        0.016,
+        0.16,
         colors["shirt"],
     )
     arm_l.rotation_euler = Euler((math.radians(90), 0.0, 0.0))
@@ -1747,16 +1755,18 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "steel": mat("steel", (0.22, 0.24, 0.28), 0.22, texture="metal"),
         "black": mat("black", (0.08, 0.08, 0.10), 0.38, texture="metal"),
         "pan_in": mat("pan_in", (0.22, 0.22, 0.24), 0.32, texture="metal"),
-        "water": mat("water", (0.16, 0.62, 0.92), 0.08, alpha=0.52),
-        "pasta": mat("pasta", (0.70, 0.50, 0.14), 0.16, texture="food"),
-        "butter": mat("butter", (0.62, 0.32, 0.02), 0.14, texture="food"),
-        "butter_stick": mat("butter_stick", (0.94, 0.70, 0.16), 0.18, texture="food"),
-        "butter_foam": mat("butter_foam", (0.86, 0.62, 0.16), 0.22, texture="food"),
+        "water": mat("water", (0.22, 0.58, 0.88), 0.06, alpha=0.78),
+        "pasta": mat("pasta", (0.94, 0.80, 0.28), 0.18, texture="food"),
+        "butter": mat("butter", (1.0, 0.74, 0.10), 0.08, texture="food"),
+        "butter_stick": mat("butter_stick", (0.96, 0.82, 0.30), 0.16, texture="food"),
+        "butter_foam": mat("butter_foam", (0.98, 0.94, 0.78), 0.18, texture="food"),
         "wrapper": mat("wrapper", (0.98, 0.86, 0.12), 0.36, texture="fabric"),
         "garlic": mat("garlic", (0.96, 0.93, 0.86), 0.40, texture="food"),
         "garlic_skin": mat("garlic_skin", (0.88, 0.82, 0.70), 0.58, texture="food"),
         "garlic_stem": mat("garlic_stem", (0.62, 0.52, 0.34), 0.62, texture="food"),
-        "garlic_gold": mat("garlic_gold", (0.55, 0.32, 0.06), 0.46, texture="food"),
+        "garlic_gold": mat("garlic_gold", (1.0, 0.70, 0.08), 0.32, texture="food"),
+        "garlic_rim": mat("garlic_rim", (0.62, 0.50, 0.30), 0.58, texture="food"),
+        "garlic_gold_rim": mat("garlic_gold_rim", (0.78, 0.52, 0.10), 0.48, texture="food"),
         "parsley_stem": mat("parsley_stem", (0.08, 0.28, 0.04), 0.48, texture="food"),
         "pasta_box": mat("pasta_box", (0.02, 0.08, 0.48), 0.40, texture="fabric"),
         "pasta_window": mat("pasta_window", (0.92, 0.88, 0.70), 0.16, alpha=0.55),
@@ -1809,6 +1819,16 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         "flame_inner": mat_flame("flame_inner", 8.0, core=True),
         "napkin": mat("napkin", (0.98, 0.97, 0.94), 0.65, texture="fabric"),
     }
+    butter_bsdf = colors["butter"].node_tree.nodes.get("Principled BSDF")
+    if butter_bsdf is not None and "Emission Color" in butter_bsdf.inputs:
+        butter_bsdf.inputs["Emission Color"].default_value = (1.0, 0.78, 0.16, 1.0)
+        butter_bsdf.inputs["Emission Strength"].default_value = 0.22
+    gold_bsdf = colors["garlic_gold"].node_tree.nodes.get("Principled BSDF")
+    if gold_bsdf is not None and "Emission Color" in gold_bsdf.inputs:
+        gold_bsdf.inputs["Emission Color"].default_value = (1.0, 0.72, 0.10, 1.0)
+        gold_bsdf.inputs["Emission Strength"].default_value = 0.35
+    elif gold_bsdf is not None and "Emission" in gold_bsdf.inputs:
+        gold_bsdf.inputs["Emission"].default_value = (1.0, 0.72, 0.10, 1.0)
 
     add_cube("Floor", (0, 0, -0.05), (4.5, 4.5, 0.05), colors["floor"])
     add_cube("BackWall", (0, 3.2, 2.05), (4.5, 0.08, 2.3), colors["wall"])
@@ -1860,42 +1880,51 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
         obj.name: (tuple(obj.location), tuple(obj.rotation_euler), tuple(obj.scale))
         for obj in pasta_pot
     }
+    show_group([piece for strand in pasta_strands for piece in strand[1:]], False)
     pan = add_pan_mesh("Pan", (0.78, 1.52, 1.05), colors["black"])
     pan_in = add_cylinder("PanIn", (0.78, 1.52, 1.07), 0.18, 0.02, colors["pan_in"])
     butter = add_cube("Butter", (0.78, 1.52, 1.10), (0.09, 0.038, 0.024), colors["butter"])
     butter_puddle = add_cylinder("ButterPuddle", (0.78, 1.52, 1.082), 0.055, 0.012, colors["butter"])
     butter_foam = []
-    for index in range(12):
+    for index in range(18):
+        angle = index * 2.399
+        ring = 0.028 + (index % 5) * 0.022
         foam = add_uv_sphere(
             f"ButterFoam{index}",
-            (0.70 + (index % 4) * 0.042, 1.46 + (index % 3) * 0.036, 1.112),
-            0.012,
+            (
+                0.78 + math.cos(angle) * ring,
+                1.52 + math.sin(angle) * ring * 0.92,
+                1.108 + (index % 3) * 0.004,
+            ),
+            0.010 + (index % 4) * 0.003,
             colors["butter_foam"],
         )
-        foam.scale = (1.0, 1.0, 0.38)
+        foam.scale = (1.15, 1.05, 0.32)
         butter_foam.append(foam)
     garlic_slices = []
     for index in range(9):
         slice_obj = add_garlic_slice(
             f"GarlicSlice{index}",
             (
-                0.70 + (index % 3) * 0.038 + (index % 2) * 0.012,
-                1.46 + (index // 3) * 0.034 + (index % 2) * 0.010,
-                1.116,
+                0.64 + (index % 3) * 0.100 + (index % 2) * 0.008,
+                1.40 + (index // 3) * 0.090 + (index % 2) * 0.006,
+                1.122,
             ),
-            0.028 + (index % 3) * 0.002,
+            0.040 + (index % 3) * 0.003,
             colors["garlic"],
+            rim=colors["garlic_rim"],
         )
-        slice_obj.rotation_euler = Euler((math.radians(8), math.radians(-6), index * 0.95))
+        slice_obj.rotation_euler = Euler((math.radians(28), math.radians(-18), index * 0.95))
         garlic_slices.append(slice_obj)
     garlic_gold_slices = []
     for index, slice_obj in enumerate(garlic_slices):
         gold = add_garlic_slice(
             f"GarlicGold{index}",
             tuple(slice_obj.location),
-            0.028 + (index % 3) * 0.002,
+            0.040 + (index % 3) * 0.003,
             colors["garlic_gold"],
             gold=True,
+            rim=colors["garlic_gold_rim"],
         )
         gold.rotation_euler = slice_obj.rotation_euler
         garlic_gold_slices.append(gold)
@@ -1906,14 +1935,15 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     plate = add_plate_mesh("Plate", (-0.7, 1.45, 0.96), colors["plate"], colors["rim"])
     plated = add_plated_pasta("PlatedPasta", (-0.7, 1.45, 1.028), colors["pasta"], 40)
     plated_garlic = []
-    plated_gold = mat("plated_gold", (0.55, 0.32, 0.06), 0.46)
+    plated_gold = mat("plated_gold", (1.0, 0.70, 0.08), 0.32)
     for index in range(5):
         gold = add_garlic_slice(
             f"PlatedGarlic{index}",
             (-0.74 + index * 0.024, 1.44 + (index % 2) * 0.018, 1.118),
-            0.016 + (index % 2) * 0.002,
+            0.026 + (index % 2) * 0.002,
             plated_gold,
             gold=True,
+            rim=colors["garlic_gold_rim"],
         )
         plated_garlic.append(gold)
     plated_parsley = []
@@ -2010,7 +2040,19 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     }
 
     steam = add_puffs("Steam", (0.35, 1.55, 1.34), colors["steam"], 10, 0.035, 0.07)
-    bubbles = add_puffs("Bubble", (0.35, 1.55, 1.28), colors["bubble"], 8, 0.018, 0.08)
+    bubbles = add_puffs("Bubble", (0.35, 1.55, 1.292), colors["bubble"], 36, 0.020, 0.135)
+    boil_foam = []
+    for index in range(14):
+        angle = index * (math.tau / 14)
+        foam = add_uv_sphere(
+            f"BoilFoam{index}",
+            (0.35 + math.cos(angle) * 0.128, 1.55 + math.sin(angle) * 0.128, 1.288),
+            0.014 + (index % 3) * 0.004,
+            colors["bubble"],
+        )
+        foam.scale = (1.2, 1.0, 0.45)
+        boil_foam.append(foam)
+    bubbles.extend(boil_foam)
     salt_grains = [
         add_cube(f"SaltGrain{index}", (-0.30, 1.42, 1.28), (0.014, 0.014, 0.014), colors["salt"])
         for index in range(7)
@@ -2063,11 +2105,12 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     for index in range(chop_cuts):
         piece = add_garlic_slice(
             f"ChopPiece{index}",
-            (-0.62 + (index % 3) * 0.040, 1.34 + (index // 3) * 0.036, 0.978),
-            0.030,
+            (-0.70 + (index % 3) * 0.058, 1.34 + (index // 3) * 0.050, 0.984),
+            0.042,
             colors["garlic"],
+            rim=colors["garlic_rim"],
         )
-        piece.rotation_euler = Euler((math.radians(18 if index % 2 == 0 else -12), math.radians(-10), index * 0.7))
+        piece.rotation_euler = Euler((math.radians(32 if index % 2 == 0 else -24), math.radians(-16), index * 0.7))
         chop_pieces.append(piece)
     chop_rest = {
         "clove": (tuple(chop_clove.location), tuple(chop_clove.scale), tuple(chop_clove.rotation_euler)),
@@ -2089,7 +2132,7 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
 
     root = bpy.data.objects.new(host_name, None)
     bpy.context.collection.objects.link(root)
-    root.location = (-0.15, 0.55, 0.0)
+    root.location = (-0.15, 0.96, 0.0)
 
     torso = add_cube("Torso", (0, 0, 1.10), (0.20, 0.13, 0.22), colors["shirt"])
     waist = add_cube("Waist", (0, 0, 0.88), (0.17, 0.12, 0.08), colors["shirt"])
@@ -2109,8 +2152,30 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     ear_l.scale = (0.55, 0.72, 0.92)
     ear_r = add_uv_sphere("EarR", (0.168, 0.01, 1.51), 0.038, colors["skin"])
     ear_r.scale = (0.55, 0.72, 0.92)
-    nose = add_uv_sphere("Nose", (0.0, -0.168, 1.50), 0.022, colors["skin"])
-    nose.scale = (0.72, 0.88, 0.78)
+    nose = mesh_object(
+        "Nose",
+        [
+            (-0.016, 0.000, 0.012),
+            (0.016, 0.000, 0.012),
+            (0.012, 0.000, -0.018),
+            (-0.012, 0.000, -0.018),
+            (0.000, -0.028, 0.002),
+            (0.000, 0.006, -0.004),
+        ],
+        [
+            (0, 1, 4),
+            (1, 2, 4),
+            (2, 3, 4),
+            (3, 0, 4),
+            (0, 5, 1),
+            (1, 5, 2),
+            (2, 5, 3),
+            (3, 5, 0),
+        ],
+        (0.0, -0.168, 1.50),
+        colors["skin"],
+        smooth=False,
+    )
     eye_l = add_uv_sphere("EyeL", (-0.058, -0.172, 1.548), 0.032, colors["eye"], segments=16, ring_count=10)
     eye_l.scale = (1.0, 0.36, 1.0)
     eye_r = add_uv_sphere("EyeR", (0.058, -0.172, 1.548), 0.032, colors["eye"], segments=16, ring_count=10)
@@ -2338,20 +2403,23 @@ def build_kitchen(host_name: str = "chef dev") -> dict:
     }
 
 
+# chef dev stands at the counter, not mid-floor.
+CHEF_STANCE = (-0.15, 0.96, 0.0)
+
 CAMERAS = {
-    "wide_kitchen": {"location": (0.0, -4.05, 1.78), "target": (0.0, 1.15, 1.02), "lens": 32},
-    "chef_close": {"location": (-0.15, -2.05, 1.58), "target": (-0.15, 0.48, 1.28), "lens": 36},
+    "wide_kitchen": {"location": (0.0, -3.55, 1.82), "target": (-0.05, 1.22, 1.12), "lens": 30},
+    "chef_close": {"location": (-0.15, -1.78, 1.80), "target": (-0.15, 0.90, 1.50), "lens": 30},
     "counter_close": {"location": (-0.55, 0.05, 2.42), "target": (-0.55, 1.42, 1.05), "lens": 28},
-    "ingredients_table": {"location": (-0.52, -0.85, 2.85), "target": (-0.52, 1.42, 0.98), "lens": 28},
+    "ingredients_table": {"location": (-0.52, -0.28, 2.48), "target": (-0.52, 1.42, 1.04), "lens": 30},
     "board_chop": {"location": (-0.55, 1.02, 1.92), "target": (-0.55, 1.42, 1.00), "lens": 34},
-    "over_board": {"location": (-2.10, -2.95, 1.90), "target": (-0.18, 0.58, 1.22), "lens": 26},
+    "over_board": {"location": (-0.38, -2.25, 1.86), "target": (-0.22, 1.18, 1.20), "lens": 26},
     "stove_close": {"location": (0.35, 0.12, 2.32), "target": (0.35, 1.55, 1.18), "lens": 30},
-    "over_stove": {"location": (-1.05, -1.35, 1.86), "target": (0.12, 1.28, 1.22), "lens": 30},
+    "over_stove": {"location": (-1.12, -2.20, 1.86), "target": (0.02, 1.28, 1.18), "lens": 26},
     "pan_close": {"location": (0.78, 0.08, 2.28), "target": (0.78, 1.52, 1.08), "lens": 30},
-    "over_pan": {"location": (-0.70, -2.70, 1.86), "target": (0.42, 1.28, 1.16), "lens": 28},
+    "over_pan": {"location": (1.38, -2.62, 1.96), "target": (-0.02, 1.26, 1.16), "lens": 24},
     "plate_hero": {"location": (-0.70, 0.10, 2.28), "target": (-0.70, 1.45, 1.02), "lens": 30},
     "chef_pov": {"location": (-0.15, 0.30, 1.52), "target": (-0.15, 1.22, 1.04), "lens": 24},
-    "vote_present": {"location": (-0.15, -3.45, 2.18), "target": (-0.15, -0.30, 1.30), "lens": 28},
+    "vote_present": {"location": (-0.15, -3.48, 1.96), "target": (-0.15, -0.18, 1.16), "lens": 27},
 }
 
 
@@ -2489,8 +2557,14 @@ def hide_all_food(scene_objs: dict) -> None:
     for key in ("pasta_pot", "pasta_in_pan", "plated"):
         for obj in scene_objs[key]:
             show(obj, False)
+    for strand in scene_objs.get("pasta_strands") or []:
+        for obj in strand:
+            show(obj, False)
     for obj in scene_objs["pasta_pot"]:
-        location, rotation, scale = scene_objs["pasta_rest"][obj.name]
+        rest = scene_objs["pasta_rest"].get(obj.name)
+        if rest is None:
+            continue
+        location, rotation, scale = rest
         obj.location = Vector(location)
         obj.rotation_euler = Euler(rotation)
         obj.scale = Vector(scale)
@@ -2656,66 +2730,37 @@ def animate_rise(objects, frames: int, start, rise: float, drift: float = 0.04, 
 
 def animate_pasta_into_pot(strands, frames: int) -> None:
     """Dry stiff strands soften, bend, and sink into the boiling water."""
-    objects = [piece for strand in strands for piece in strand]
-    show_group(objects, True)
     enter = max(8, frames // 5)
     soften = max(enter + 6, (frames * 11) // 20)
     settle = max(soften + 6, (frames * 4) // 5)
     for index, strand in enumerate(strands):
-        obj = strand[0]
+        stiff = strand[0]
+        cooked = strand[1] if len(strand) > 1 else None
         delay = index * max(1, frames // 40)
-        stiff_frame = 1
         enter_frame = min(frames - 3, enter + delay)
         soft_frame = min(frames - 2, soften + delay)
         done_frame = min(frames, settle + delay)
-        rest = tuple(obj.location)
-        keyframe(obj, stiff_frame, location=rest, rotation=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0))
+        rest = tuple(stiff.location)
+        show(stiff, True)
+        keyframe(stiff, 1, location=rest, rotation=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0))
         keyframe(
-            obj,
+            stiff,
             enter_frame,
-            location=(rest[0], rest[1], rest[2] - 0.02),
-            rotation=(math.radians(4), 0.0, 0.0),
+            location=(rest[0], rest[1], rest[2] - 0.04),
+            rotation=(math.radians(8), 0.0, 0.0),
             scale=(1.0, 1.0, 1.0),
         )
-        keyframe(
-            obj,
-            soft_frame,
-            location=(rest[0], rest[1], rest[2] - 0.01),
-            rotation=(math.radians(2), 0.0, 0.0),
-            scale=(1.0, 1.0, 1.0),
-        )
-        keyframe(
-            obj,
-            done_frame,
-            location=(rest[0], rest[1], rest[2] - 0.01),
-            rotation=(0.0, 0.0, 0.0),
-            scale=(1.0, 1.0, 1.0),
-        )
-        if done_frame < frames:
-            bob = 0.006 if index % 2 == 0 else -0.004
-            keyframe(
-                obj,
-                frames,
-                location=(rest[0], rest[1], rest[2] - 0.01 + bob),
-                rotation=(0.0, 0.0, 0.0),
-                scale=(1.0, 1.0, 1.0),
-            )
-        keys = obj.data.shape_keys
-        if keys is None:
+        keyframe(stiff, max(1, soft_frame - 1), scale=(1.0, 1.0, 1.0))
+        keyframe(stiff, soft_frame, scale=(0.01, 0.01, 0.01))
+        if cooked is None:
             continue
-        soft = keys.key_blocks.get("Soft")
-        if soft is None:
-            continue
-        soft.value = 0.0
-        soft.keyframe_insert(data_path="value", frame=stiff_frame)
-        soft.value = 0.12
-        soft.keyframe_insert(data_path="value", frame=enter_frame)
-        soft.value = 0.72
-        soft.keyframe_insert(data_path="value", frame=soft_frame)
-        soft.value = 1.0
-        soft.keyframe_insert(data_path="value", frame=done_frame)
-        if done_frame < frames:
-            soft.keyframe_insert(data_path="value", frame=frames)
+        show(cooked, True)
+        cooked_rest = tuple(cooked.location)
+        keyframe(cooked, 1, location=cooked_rest, scale=(0.01, 0.01, 0.01))
+        keyframe(cooked, max(1, soft_frame - 1), scale=(0.01, 0.01, 0.01))
+        keyframe(cooked, soft_frame, location=cooked_rest, scale=(1.0, 1.0, 1.0))
+        keyframe(cooked, done_frame, location=(cooked_rest[0], cooked_rest[1], cooked_rest[2] - 0.01), scale=(1.0, 1.0, 1.0))
+        keyframe(cooked, frames, location=cooked_rest, scale=(1.0, 1.0, 1.0))
 
 
 def animate_bob(objects, frames: int, amount: float = 0.025) -> None:
@@ -2735,8 +2780,10 @@ def animate_bubbles(objects, frames: int, origin, rise: float = 0.10) -> None:
     span = max(2, frames - 1)
     for index, obj in enumerate(objects):
         phase = index / max(1, len(objects))
-        x = origin[0] + ((index % 4) - 1.5) * 0.035
-        y = origin[1] + ((index % 3) - 1) * 0.03
+        angle = index * 2.399
+        ring = 0.025 + (index % 6) * 0.018
+        x = origin[0] + math.cos(angle) * ring
+        y = origin[1] + math.sin(angle) * ring * 0.9
         for cycle in range(cycles):
             cycle_start = 1 + int(span * cycle / cycles)
             cycle_end = 1 + int(span * (cycle + 1) / cycles)
@@ -2744,8 +2791,8 @@ def animate_bubbles(objects, frames: int, origin, rise: float = 0.10) -> None:
             pop = min(cycle_end, appear + max(1, (cycle_end - appear) * 2 // 3))
             keyframe(obj, cycle_start, location=(x, y, origin[2]), scale=(0.2, 0.2, 0.2))
             keyframe(obj, appear, location=(x, y, origin[2] + 0.01), scale=(0.7, 0.7, 0.7))
-            keyframe(obj, pop, location=(x, y, origin[2] + rise), scale=(1.25, 1.25, 1.25))
-            keyframe(obj, cycle_end, location=(x, y, origin[2] + rise + 0.02), scale=(0.05, 0.05, 0.05))
+            keyframe(obj, pop, location=(x, y, origin[2] + rise * 0.35), scale=(1.45, 1.45, 1.15))
+            keyframe(obj, cycle_end, location=(x, y, origin[2] + 0.01), scale=(0.55, 0.55, 0.40))
 
 
 def animate_flames(burner: dict, frames: int) -> None:
@@ -3180,7 +3227,7 @@ def animate_shot(
     if right_flame:
         animate_flames(scene_objs["burner_r"], frames)
 
-    nico.location = Vector((-0.15, 0.55, 0.0))
+    nico.location = Vector(CHEF_STANCE)
     nico.rotation_euler = Euler((0, 0, 0))
     arm_r.rotation_euler = Euler((0, 0, 0))
     arm_l.rotation_euler = Euler((0, 0, 0))
@@ -3199,24 +3246,25 @@ def animate_shot(
     show_vote_hands(scene_objs, False)
 
     if action == "idle_look":
-        keyframe(nico, 1, location=(-0.15, 0.55, 0.0), rotation=(0, 0, math.radians(-8)))
-        keyframe(nico, frames // 2, location=(-0.15, 0.55, 0.03), rotation=(0, 0, math.radians(2)))
-        keyframe(nico, frames, location=(-0.15, 0.55, 0.0), rotation=(0, 0, math.radians(10)))
+        stance = CHEF_STANCE
+        keyframe(nico, 1, location=stance, rotation=(0, 0, math.radians(-8)))
+        keyframe(nico, frames // 2, location=(stance[0], stance[1], 0.03), rotation=(0, 0, math.radians(2)))
+        keyframe(nico, frames, location=stance, rotation=(0, 0, math.radians(10)))
         keyframe(scene_objs["head"], 1, rotation=(math.radians(-2), 0, math.radians(-6)))
         keyframe(scene_objs["head"], frames // 2, rotation=(math.radians(2), 0, math.radians(1)))
         keyframe(scene_objs["head"], frames, rotation=(math.radians(-1), 0, math.radians(8)))
-        keyframe(arm_l, 1, rotation=(math.radians(-28), 0, math.radians(10)))
-        keyframe(arm_r, 1, rotation=(math.radians(-28), 0, math.radians(-10)))
-        keyframe(arm_l, frames // 2, rotation=(math.radians(-34), 0, math.radians(8)))
-        keyframe(arm_r, frames // 2, rotation=(math.radians(-32), 0, math.radians(-12)))
-        keyframe(arm_l, frames, rotation=(math.radians(-26), 0, math.radians(11)))
-        keyframe(arm_r, frames, rotation=(math.radians(-26), 0, math.radians(-11)))
-        keyframe(scene_objs["forearm_l"], 1, rotation=(math.radians(-42), 0, math.radians(6)))
-        keyframe(scene_objs["forearm_r"], 1, rotation=(math.radians(-40), 0, math.radians(-6)))
-        keyframe(scene_objs["forearm_l"], frames // 2, rotation=(math.radians(-50), 0, math.radians(4)))
-        keyframe(scene_objs["forearm_r"], frames // 2, rotation=(math.radians(-48), 0, math.radians(-8)))
-        keyframe(scene_objs["forearm_l"], frames, rotation=(math.radians(-40), 0, math.radians(7)))
-        keyframe(scene_objs["forearm_r"], frames, rotation=(math.radians(-38), 0, math.radians(-7)))
+        keyframe(arm_l, 1, rotation=(math.radians(-38), 0, math.radians(14)))
+        keyframe(arm_r, 1, rotation=(math.radians(-36), 0, math.radians(-16)))
+        keyframe(arm_l, frames // 2, rotation=(math.radians(-46), 0, math.radians(10)))
+        keyframe(arm_r, frames // 2, rotation=(math.radians(-42), 0, math.radians(-18)))
+        keyframe(arm_l, frames, rotation=(math.radians(-34), 0, math.radians(12)))
+        keyframe(arm_r, frames, rotation=(math.radians(-32), 0, math.radians(-14)))
+        keyframe(scene_objs["forearm_l"], 1, rotation=(math.radians(-52), 0, math.radians(8)))
+        keyframe(scene_objs["forearm_r"], 1, rotation=(math.radians(-48), 0, math.radians(-8)))
+        keyframe(scene_objs["forearm_l"], frames // 2, rotation=(math.radians(-62), 0, math.radians(6)))
+        keyframe(scene_objs["forearm_r"], frames // 2, rotation=(math.radians(-56), 0, math.radians(-10)))
+        keyframe(scene_objs["forearm_l"], frames, rotation=(math.radians(-48), 0, math.radians(8)))
+        keyframe(scene_objs["forearm_r"], frames, rotation=(math.radians(-44), 0, math.radians(-8)))
         animate_face(scene_objs, frames, fps, talk, look="camera")
         keyframe(scene_objs["leg_l"], 1, rotation=(math.radians(2), 0, 0))
         keyframe(scene_objs["leg_r"], 1, rotation=(math.radians(-2), 0, 0))
@@ -3293,7 +3341,7 @@ def animate_shot(
             show(foam, True)
             keyframe(foam, 1, scale=(0.01, 0.01, 0.01))
             keyframe(foam, foam_start, scale=(0.01, 0.01, 0.01))
-            keyframe(foam, min(frames, foam_start + 3 + index), scale=(1.05, 1.05, 0.42))
+            keyframe(foam, min(frames, foam_start + 3 + index), scale=(1.20, 1.10, 0.36))
         animate_flicker(scene_objs["sizzle"], frames, (0.78, 1.52, 1.12), 0.06)
         animate_rise(scene_objs["steam"][:5], frames, (0.78, 1.52, 1.16), 0.20)
     elif action == "chop_garlic":
@@ -3325,22 +3373,22 @@ def animate_shot(
             gold = scene_objs["garlic_gold_slices"][index]
             angle = index * (math.tau / len(scene_objs["garlic_slices"]))
             start = (
-                0.70 + (index % 3) * 0.038 + (index % 2) * 0.012,
-                1.46 + (index // 3) * 0.034 + (index % 2) * 0.010,
-                1.116,
+                0.64 + (index % 3) * 0.100 + (index % 2) * 0.008,
+                1.40 + (index // 3) * 0.090 + (index % 2) * 0.006,
+                1.122,
             )
             end = (
-                0.71 + (index % 3) * 0.036 + (index % 2) * 0.010,
-                1.47 + (index // 3) * 0.032,
-                1.118,
+                0.65 + (index % 3) * 0.098 + (index % 2) * 0.008,
+                1.41 + (index // 3) * 0.088,
+                1.124,
             )
             show(gold, True)
-            keyframe(slice_obj, 1, location=start, rotation=(math.radians(16), math.radians(-10), angle), scale=scene_objs["garlic_slice_scale"])
-            keyframe(slice_obj, gold_frame, location=end, rotation=(math.radians(12), math.radians(-8), angle + 1.8), scale=scene_objs["garlic_slice_scale"])
-            keyframe(slice_obj, frames, location=end, rotation=(math.radians(12), math.radians(-8), angle + 1.8), scale=(0.01, 0.01, 0.01))
-            keyframe(gold, 1, location=start, rotation=(math.radians(16), math.radians(-10), angle), scale=(0.01, 0.01, 0.01))
-            keyframe(gold, gold_frame, location=end, rotation=(math.radians(12), math.radians(-8), angle + 1.8), scale=(0.01, 0.01, 0.01))
-            keyframe(gold, frames, location=end, rotation=(math.radians(12), math.radians(-8), angle + 1.8), scale=scene_objs["garlic_slice_scale"])
+            keyframe(slice_obj, 1, location=start, rotation=(math.radians(30), math.radians(-18), angle), scale=scene_objs["garlic_slice_scale"])
+            keyframe(slice_obj, gold_frame, location=end, rotation=(math.radians(26), math.radians(-14), angle + 1.8), scale=scene_objs["garlic_slice_scale"])
+            keyframe(slice_obj, frames, location=end, rotation=(math.radians(26), math.radians(-14), angle + 1.8), scale=(0.01, 0.01, 0.01))
+            keyframe(gold, 1, location=start, rotation=(math.radians(30), math.radians(-18), angle), scale=(0.01, 0.01, 0.01))
+            keyframe(gold, gold_frame, location=end, rotation=(math.radians(26), math.radians(-14), angle + 1.8), scale=(0.01, 0.01, 0.01))
+            keyframe(gold, frames, location=end, rotation=(math.radians(26), math.radians(-14), angle + 1.8), scale=scene_objs["garlic_slice_scale"])
             keyframe_visible(slice_obj, 1, True)
             keyframe_visible(slice_obj, max(1, gold_frame - 1), True)
             keyframe_visible(slice_obj, gold_frame, False)
@@ -3384,9 +3432,9 @@ def animate_shot(
         show_vote_plate(scene_objs["vote_a"], dish_kind(vote.get("a")), True)
         show_vote_plate(scene_objs["vote_b"], dish_kind(vote.get("b")), True)
         show_vote_hands(scene_objs, True)
-        keyframe(nico, 1, location=(-0.15, 0.38, 0.0), rotation=(0, 0, math.radians(-3)))
-        keyframe(nico, frames // 3, location=(-0.15, 0.22, 0.02), rotation=(0, 0, 0))
-        keyframe(nico, frames, location=(-0.15, 0.20, 0.0), rotation=(0, 0, math.radians(3)))
+        keyframe(nico, 1, location=(-0.15, 0.88, 0.0), rotation=(0, 0, math.radians(-3)))
+        keyframe(nico, frames // 3, location=(-0.15, 0.84, 0.02), rotation=(0, 0, 0))
+        keyframe(nico, frames, location=(-0.15, 0.82, 0.0), rotation=(0, 0, math.radians(3)))
         raise_mid = max(2, frames // 6)
         raise_done = max(raise_mid + 2, frames // 3)
         hold_l = scene_objs["hand_l"]
@@ -3429,22 +3477,22 @@ def animate_shot(
         keyframe(plate_b, 1, location=(0.40, -0.18, 0.96), rotation=plate_flat)
         keyframe(plate_a, raise_mid, location=(-0.48, -0.34, 1.08), rotation=plate_flat)
         keyframe(plate_b, raise_mid, location=(0.48, -0.34, 1.08), rotation=plate_flat)
-        keyframe(plate_a, raise_done, location=(-0.50, -0.45, 1.158), rotation=plate_flat)
-        keyframe(plate_b, raise_done, location=(0.50, -0.45, 1.158), rotation=plate_flat)
-        keyframe(plate_a, (frames * 2) // 3, location=(-0.50, -0.45, 1.164), rotation=plate_flat)
-        keyframe(plate_b, (frames * 2) // 3, location=(0.50, -0.45, 1.164), rotation=plate_flat)
-        keyframe(plate_a, frames, location=(-0.50, -0.45, 1.158), rotation=plate_flat)
-        keyframe(plate_b, frames, location=(0.50, -0.45, 1.158), rotation=plate_flat)
+        keyframe(plate_a, raise_done, location=(-0.52, -0.22, 1.08), rotation=plate_flat)
+        keyframe(plate_b, raise_done, location=(0.52, -0.22, 1.08), rotation=plate_flat)
+        keyframe(plate_a, (frames * 2) // 3, location=(-0.52, -0.22, 1.09), rotation=plate_flat)
+        keyframe(plate_b, (frames * 2) // 3, location=(0.52, -0.22, 1.09), rotation=plate_flat)
+        keyframe(plate_a, frames, location=(-0.52, -0.22, 1.08), rotation=plate_flat)
+        keyframe(plate_b, frames, location=(0.52, -0.22, 1.08), rotation=plate_flat)
         vote_text = scene_objs["vote_text"]
         vote_parts = vote_text_objects(scene_objs)
         show_group(vote_parts, False)
         for part in vote_parts:
             keyframe_visible(part, 1, False)
             keyframe_visible(part, max(2, frames // 3), True)
-        keyframe(vote_text, 1, location=(-0.15, -0.08, 2.30), scale=(0.20, 0.20, 0.20))
-        keyframe(vote_text, max(2, frames // 3), location=(-0.15, -0.08, 2.38), scale=(1.12, 1.12, 1.12))
-        keyframe(vote_text, max(3, frames // 3 + 4), location=(-0.15, -0.08, 2.40), scale=(1.0, 1.0, 1.0))
-        keyframe(vote_text, frames, location=(-0.15, -0.08, 2.38), scale=(1.0, 1.0, 1.0))
+        keyframe(vote_text, 1, location=(-0.15, -0.08, 2.12), scale=(0.20, 0.20, 0.20))
+        keyframe(vote_text, max(2, frames // 3), location=(-0.15, -0.08, 2.18), scale=(1.12, 1.12, 1.12))
+        keyframe(vote_text, max(3, frames // 3 + 4), location=(-0.15, -0.08, 2.20), scale=(1.0, 1.0, 1.0))
+        keyframe(vote_text, frames, location=(-0.15, -0.08, 2.18), scale=(1.0, 1.0, 1.0))
         keyframe(scene_objs["head"], 1, rotation=(math.radians(-4), 0, math.radians(-10)))
         keyframe(scene_objs["head"], frames // 2, rotation=(math.radians(3), 0, math.radians(10)))
         keyframe(scene_objs["head"], frames, rotation=(0, 0, 0))
@@ -3476,14 +3524,20 @@ def configure_render(job: dict) -> None:
     if hasattr(scene.render, "threads_mode"):
         scene.render.threads_mode = "FIXED"
         scene.render.threads = 2
-    if hasattr(scene.render.image_settings, "media_type"):
-        scene.render.image_settings.media_type = "VIDEO"
-    scene.render.image_settings.file_format = "FFMPEG"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
     preview = bool(job.get("preview"))
-    scene.render.ffmpeg.ffmpeg_preset = "REALTIME" if preview else "GOOD"
+    if job.get("stills"):
+        if hasattr(scene.render.image_settings, "media_type"):
+            scene.render.image_settings.media_type = "IMAGE"
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.image_settings.color_mode = "RGB"
+    else:
+        if hasattr(scene.render.image_settings, "media_type"):
+            scene.render.image_settings.media_type = "VIDEO"
+        scene.render.image_settings.file_format = "FFMPEG"
+        scene.render.ffmpeg.format = "MPEG4"
+        scene.render.ffmpeg.codec = "H264"
+        scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
+        scene.render.ffmpeg.ffmpeg_preset = "REALTIME" if preview else "GOOD"
     configure_eevee(scene, preview, int(job.get("samples", 16)))
 
 
@@ -3501,6 +3555,37 @@ def render_shot(output_dir: Path, shot_id: str) -> None:
         if not matches:
             raise RuntimeError(f"Blender did not write {shot_id}.mp4")
         matches[-1].rename(written)
+
+
+def still_frame_picks(frames: int, requested: list | None = None) -> list[int]:
+    if requested:
+        picks = []
+        for value in requested:
+            frame = int(value)
+            if 1 <= frame <= frames:
+                picks.append(frame)
+        if picks:
+            return sorted(set(picks))
+    return sorted({1, max(1, frames // 2), frames})
+
+
+def render_stills(output_dir: Path, shot_id: str, frames: int, requested: list | None = None) -> list[Path]:
+    scene = bpy.context.scene
+    written = []
+    for leftover in output_dir.glob(f"{shot_id}_f*.png"):
+        leftover.unlink()
+    for frame in still_frame_picks(frames, requested):
+        scene.frame_set(frame)
+        path = output_dir / f"{shot_id}_f{frame:04d}.png"
+        scene.render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        if not path.exists():
+            matches = sorted(output_dir.glob(f"{shot_id}_f{frame:04d}*.png"), key=lambda item: item.stat().st_mtime)
+            if not matches:
+                raise RuntimeError(f"Blender did not write {path.name}")
+            matches[-1].rename(path)
+        written.append(path)
+    return written
 
 
 def main() -> None:
@@ -3546,8 +3631,13 @@ def main() -> None:
         }
         set_camera(scene_objs, shot["camera"])
         animate_shot(scene_objs, shot, int(job["fps"]), vote, ingredient_cues, dish, talk)
-        render_shot(output_dir, shot["id"])
-        print(f"Rendered shot {shot['id']}")
+        if job.get("stills"):
+            frames = max(2, int(float(shot["duration"]) * int(job["fps"])))
+            render_stills(output_dir, shot["id"], frames, shot.get("still_frames") or job.get("still_frames"))
+            print(f"Rendered stills {shot['id']}")
+        else:
+            render_shot(output_dir, shot["id"])
+            print(f"Rendered shot {shot['id']}")
         shot_start += fitted_duration
 
 
