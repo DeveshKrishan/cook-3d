@@ -19,6 +19,10 @@ def test_docs_use_uv_run():
         ROOT / ".grok" / "skills" / "new-series" / "SKILL.md",
         ROOT / ".grok" / "agents" / "short-builder.md",
         ROOT / ".grok" / "rules" / "commitlint.md",
+        ROOT / ".grok" / "rules" / "chef-personality.md",
+        ROOT / ".grok" / "agents" / "verifier.md",
+        ROOT / ".grok" / "agents" / "model-reviewer.md",
+        ROOT / ".grok" / "rules" / "model-quality.md",
     ]
     for path in docs:
         text = path.read_text(encoding="utf-8")

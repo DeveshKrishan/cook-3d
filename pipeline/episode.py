@@ -70,3 +70,10 @@ def validate_episode(episode: dict, series_id: str | None = None) -> None:
     max_words = int(schema.get("narration_max_words", 170))
     if word_count < min_words or word_count > max_words:
         raise ValueError(f"Narration should be {min_words}-{max_words} words for a Short, got {word_count}.")
+
+    funny_moments = episode.get("funny_moments") or []
+    narration_lower = " ".join(narration.lower().split())
+    for phrase in funny_moments:
+        needle = " ".join(str(phrase).lower().split())
+        if needle and needle not in narration_lower:
+            raise ValueError(f"Funny moment '{phrase}' is not in the narration.")

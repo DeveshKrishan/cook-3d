@@ -93,6 +93,9 @@ def test_sound_cues_cover_cook_steps():
     from pipeline.config import load_sfx_config
 
     cues = detect_sound_cues(recipe["narration"], words, load_sfx_config()["keywords"])
+    from pipeline.sfx import detect_shot_cook_cues
+
+    cues.extend(detect_shot_cook_cues(recipe, 68.4))
     effects = {cue.effect for cue in cues}
-    assert {"boil", "sizzle", "plate", "vote"} <= effects
+    assert {"boil", "sizzle", "bubble", "cook", "plate", "vote", "fork", "napkin"} <= effects
     assert words_to_segments(words)[0]["words"] == words

@@ -19,7 +19,7 @@ from pipeline.render import render_shots
 from pipeline.scaffold import scaffold_series
 from pipeline.script import narration_text
 from pipeline.series import default_episode_path, load_series_config
-from pipeline.tts import generate_tts
+from pipeline.tts import generate_tts, load_cached_narration, tts_fingerprint, write_tts_meta
 
 
 def parse_args() -> argparse.Namespace:
@@ -74,19 +74,29 @@ def main() -> None:
 
     logger.info(f"Series {series['id']} / host {series.get('host_name', 'chef dev')}")
     with profiler.stage("sfx"):
-        generate_all()
+        generate_all(force=True)
     tts_cfg = pipeline.get("tts", {})
     text = narration_text(episode)
-    with profiler.stage("tts"):
-        words = generate_tts(
-            text=text,
-            output_path=str(audio_path),
-            voice=tts_cfg.get("voice", "en-US-EmmaNeural"),
-            rate=tts_cfg.get("rate", "-36%"),
-            pitch=tts_cfg.get("pitch", "+6Hz"),
-        )
+    voice = tts_cfg.get("voice", "en-US-EmmaNeural")
+    rate = tts_cfg.get("rate", "-12%")
+    pitch = tts_cfg.get("pitch", "+6Hz")
     episode_dir.mkdir(parents=True, exist_ok=True)
-    words_path.write_text(json.dumps(words, indent=2), encoding="utf-8")
+    meta_path = episode_dir / "tts_meta.json"
+    fingerprint = tts_fingerprint(text, voice, rate, pitch)
+    with profiler.stage("tts"):
+        words = load_cached_narration(audio_path, words_path, meta_path, fingerprint)
+        if words is None:
+            words = generate_tts(
+                text=text,
+                output_path=str(audio_path),
+                voice=voice,
+                rate=rate,
+                pitch=pitch,
+            )
+            words_path.write_text(json.dumps(words, indent=2), encoding="utf-8")
+            write_tts_meta(meta_path, fingerprint)
+        else:
+            logger.info(f"Reusing narration → {audio_path.name}")
     logger.info(f"Narration words: {len(words)}")
 
     if not args.skip_render:

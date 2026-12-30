@@ -55,3 +55,12 @@ bible:
   format: 55-70 second vertical Shorts, 1080x1920, 30 fps
   world: reuse the kitchen asset pack and chef dev unless the brief says otherwise
   story: hook, materials, 4-6 visible steps, finished result, A/B vote
+  personality: >
+    chef dev is an excited beginner host. He talks like a friend: short punchy lines,
+    visible checks, and a little hype. He always names himself, lists materials the
+    same way, tests the result, and asks the viewer to pick A or B.
+  voice_beats:
+    hook: "I'm chef dev. Today we make {subject}."
+    listing: "You need {materials}."
+    check: "If {visible cue}, you did it."
+    vote: "Tomorrow you pick. A, {a}. B, {b}. Comment A or B."

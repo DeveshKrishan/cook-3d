@@ -16,6 +16,8 @@ def test_cook_series_keeps_kitchen_and_chef_dev():
     assert "vote_present" in series["cameras"]
     assert "chop_garlic" in series["actions"]
     assert "chef_pov" in series["cameras"]
+    assert "excited beginner" in series["bible"]["personality"]
+    assert series["bible"]["voice_beats"]["hook"].startswith("I'm chef dev.")
 
 
 def test_day01_still_loads_as_cook_episode():

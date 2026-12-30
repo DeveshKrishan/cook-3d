@@ -9,21 +9,24 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_ingredient_cues_follow_listing_words_not_hook():
     recipe = load_recipe(ROOT / "recipes" / "day01.yaml")
     words = [
-        {"word": "Today", "start": 0.10, "end": 0.40},
-        {"word": "garlic", "start": 1.02, "end": 1.40},
-        {"word": "butter", "start": 1.50, "end": 1.80},
-        {"word": "pasta", "start": 1.84, "end": 2.40},
-        {"word": "You", "start": 3.45, "end": 3.66},
-        {"word": "need", "start": 3.69, "end": 3.90},
-        {"word": "pasta", "start": 3.93, "end": 4.46},
-        {"word": "butter", "start": 4.67, "end": 5.03},
-        {"word": "garlic", "start": 5.23, "end": 5.67},
-        {"word": "salt", "start": 5.88, "end": 6.31},
-        {"word": "parsley", "start": 6.65, "end": 7.23},
-        {"word": "Cut", "start": 8.24, "end": 8.49},
+        {"word": "I'm", "start": 0.10, "end": 0.37},
+        {"word": "chef", "start": 0.38, "end": 0.75},
+        {"word": "dev.", "start": 0.77, "end": 1.22},
+        {"word": "Today", "start": 1.64, "end": 2.05},
+        {"word": "garlic", "start": 2.49, "end": 2.93},
+        {"word": "butter", "start": 2.95, "end": 3.23},
+        {"word": "pasta", "start": 3.25, "end": 3.89},
+        {"word": "You", "start": 4.30, "end": 4.50},
+        {"word": "need", "start": 4.51, "end": 4.71},
+        {"word": "pasta", "start": 4.72, "end": 5.31},
+        {"word": "butter", "start": 5.45, "end": 5.87},
+        {"word": "garlic", "start": 6.17, "end": 6.67},
+        {"word": "salt", "start": 6.74, "end": 7.15},
+        {"word": "parsley", "start": 7.41, "end": 8.10},
+        {"word": "Cut", "start": 8.52, "end": 8.80},
     ]
-    cues = ingredient_highlight_cues(recipe, words, target_duration=52.152)
+    cues = ingredient_highlight_cues(recipe, words, target_duration=68.4)
     assert [cue["name"] for cue in cues] == ["pasta", "butter", "garlic", "salt", "parsley"]
     assert cues[0]["start"] < cues[1]["start"] < cues[2]["start"]
     assert cues[0]["start"] >= 0.0
-    assert cues[-1]["end"] <= 8.0
+    assert cues[-1]["end"] <= 5.8

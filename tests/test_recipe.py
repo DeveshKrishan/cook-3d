@@ -19,6 +19,12 @@ def test_day01_recipe_loads():
     plate = next(shot for shot in recipe["shots"] if shot["id"] == "plate")
     assert plate["camera"] == "chef_pov"
     assert plate["action"] == "plate_and_taste"
+    assert recipe["funny_moments"] == [
+        "we're cooking",
+        "not a scream",
+        "tastes bitter",
+        "cook the winner",
+    ]
 
 
 def test_recipe_rejects_short_narration():

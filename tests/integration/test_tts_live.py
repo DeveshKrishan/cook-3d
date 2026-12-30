@@ -21,7 +21,7 @@ def test_edge_tts_writes_audio_and_word_boundaries(tmp_path: Path):
         text="Boil salted water.",
         output_path=str(output),
         voice=tts.get("voice", "en-US-EmmaNeural"),
-        rate=tts.get("rate", "-36%"),
+        rate=tts.get("rate", "-12%"),
         pitch=tts.get("pitch", "+6Hz"),
     )
     assert output.exists()
