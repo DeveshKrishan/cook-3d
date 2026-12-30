@@ -22,7 +22,7 @@ ingredients:
 steps:
   - id: boil
     action: "Boil a pot of water and add 1 teaspoon of salt."
-    cue: "Water should roll, not just steam."
+    cue: "Water should roll with active bubbles, not just steam."
     duration_hint: "until boiling"
   - id: pasta
     action: "Add the pasta and cook for 9 minutes."
@@ -30,11 +30,11 @@ steps:
     duration_hint: "9 minutes"
   - id: butter
     action: "Melt 1 tablespoon of butter in a pan on medium-low heat."
-    cue: "The pan should sound like rain, not a scream."
+    cue: "Butter should melt, foam, and turn glossy. The pan should sound like rain, not a scream."
     duration_hint: "1 minute"
   - id: garlic
     action: "Cut the garlic into small pieces, then cook until pale gold."
-    cue: "Stop at pale gold. Brown garlic turns bitter."
+    cue: "The clove shortens as thin slices come off. Slices stay slice-sized. Stop at pale gold. Brown garlic turns bitter."
     duration_hint: "about 1 minute"
   - id: toss
     action: "Drain the pasta and toss it in the garlic butter."
@@ -55,17 +55,28 @@ vote:
     label: "fried egg rice"
 
 narration: >
-  Today we make garlic butter pasta.
+  I'm chef dev. Today we make garlic butter pasta.
   You need pasta, butter, garlic, salt, and parsley.
-  Cut the garlic into small thin pieces.
-  Boil salted water. Pasta goes in for nine minutes.
-  Meanwhile, melt butter in a pan.
+  Cut the garlic into small thin pieces. Watch the board.
+  Boil salted water until it rolls. If it bubbles hard, we're cooking.
+  Add the pasta and stir once so the strands do not stick.
+  Cook for nine minutes, until the pasta is soft and bends.
+  Meanwhile, melt butter in a pan on medium-low heat.
+  The butter should melt, foam, and turn glossy.
   The pan should sound like rain, not a scream.
-  Add the garlic. Stir until it smells sweet, about one minute.
-  Drain the pasta. Toss it in the butter. Finish with parsley.
-  Taste it. If the garlic is pale gold, you did it.
+  Add the garlic. Stir until it smells sweet and turns pale gold, about one minute.
+  Stop before the garlic browns. Brown garlic tastes bitter.
+  Drain the pasta. Save a spoon of pasta water.
+  Toss it in the butter. If the pan looks dry, add a splash of that water.
+  Finish with parsley. Taste it. If the garlic is pale gold, you did it.
   Tomorrow you pick. A, grilled cheese. B, fried egg rice.
-  Comment A or B.
+  Comment A or B. I'll cook the winner.
+
+funny_moments:
+  - "we're cooking"
+  - "not a scream"
+  - "tastes bitter"
+  - "cook the winner"
 
 shots:
   - id: hook
@@ -73,31 +84,31 @@ shots:
     camera: wide_kitchen
     action: idle_look
   - id: ingredients
-    duration: 8
+    duration: 5
     camera: ingredients_table
     action: show_ingredients
   - id: chop
-    duration: 7
+    duration: 3
     camera: board_chop
     action: chop_garlic
   - id: boil
-    duration: 7
+    duration: 9
     camera: stove_close
     action: boil_pasta
   - id: butter
-    duration: 6
+    duration: 10
     camera: pan_close
     action: melt_butter
   - id: garlic
-    duration: 7
+    duration: 8
     camera: pan_close
     action: cook_garlic
   - id: toss
-    duration: 7
+    duration: 9
     camera: pan_close
     action: toss_pasta
   - id: plate
-    duration: 7
+    duration: 4
     camera: chef_pov
     action: plate_and_taste
   - id: vote

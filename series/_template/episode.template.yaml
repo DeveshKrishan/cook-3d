@@ -39,15 +39,19 @@ vote:
     label: "option b"
 
 narration: >
-  Thirty days. One kitchen. A new skill.
-  Today we make SUBJECT.
+  I'm chef dev. Today we make SUBJECT.
   You need item one, item two, and item three.
-  Prep the first material. Start the main action.
+  Prep the first material. Watch the first check.
+  Start the main action. If the cue looks right, keep going.
   Do the middle action. Finish and show the result.
   Taste or test it. If the check is right, you did it.
   Tomorrow you pick. A, option a. B, option b.
-  Comment A or B. Keep the narration between 70 and 170 words
+  Comment A or B. I'll make the winner.
+  Keep the narration between 70 and 170 words
   and make every step something the camera can show.
+
+funny_moments:
+  - "I'll make the winner"
 
 shots:
   - id: hook

@@ -1,0 +1,97 @@
+id: day02
+day: 2
+title: "Day 2/30: Sunny-Side-Up Egg"
+dish: sunny-side-up egg
+servings: 1
+time_minutes: 8
+
+hook: "One pan. One egg. No flip."
+
+ingredients:
+  - name: eggs
+    amount: "1 large egg"
+  - name: butter
+    amount: "1 teaspoon"
+  - name: salt
+    amount: "pinch"
+  - name: pepper
+    amount: "pinch"
+
+steps:
+  - id: butter
+    action: "Melt 1 teaspoon of butter in a pan on medium heat."
+    cue: "Butter should melt, foam, and turn glossy. Stop before it browns."
+    duration_hint: "about 1 minute"
+  - id: crack
+    action: "Crack the egg and slide it into the pan."
+    cue: "The raw white looks clear and jiggly. The yolk stays whole and glossy."
+    duration_hint: "right away"
+  - id: fry
+    action: "Cook without flipping until the white is set."
+    cue: "The white turns solid and opaque. The yolk stays bright and runny. Edges may lace."
+    duration_hint: "about 3 minutes"
+  - id: season
+    action: "Season with salt and pepper."
+    cue: "Salt and pepper land on the set white, not in a puddle of raw egg."
+    duration_hint: "now"
+  - id: plate
+    action: "Slide the egg onto a plate and taste."
+    cue: "If the white is set and the yolk is still runny, you did it."
+    duration_hint: "serve hot"
+
+vote:
+  prompt: "Tomorrow you pick the next dish."
+  a:
+    id: grilled_cheese
+    label: "grilled cheese"
+  b:
+    id: garlic_butter_pasta
+    label: "garlic butter pasta"
+
+narration: >
+  I'm chef dev. Today we make a sunny-side-up egg.
+  You need eggs, butter, salt, and pepper.
+  Melt a little butter in the pan. If it foams, we're cooking.
+  Crack the egg and slide it in. The white looks clear and jiggly.
+  Cook it without flipping. The white turns solid and opaque.
+  The yolk stays bright and runny. If the edges lace, that's the sizzle.
+  Season with salt and pepper.
+  Slide it onto the plate. Taste it.
+  If the white is set and the yolk is still runny, you did it.
+  Tomorrow you pick. A, grilled cheese. B, garlic butter pasta.
+  Comment A or B. I'll cook the winner.
+
+funny_moments:
+  - "we're cooking"
+  - "that's the sizzle"
+  - "cook the winner"
+
+shots:
+  - id: hook
+    duration: 4
+    camera: wide_kitchen
+    action: idle_look
+  - id: ingredients
+    duration: 6
+    camera: ingredients_table
+    action: show_ingredients
+  - id: butter
+    duration: 8
+    camera: pan_close
+    action: melt_butter
+  - id: crack
+    duration: 6
+    camera: pan_close
+    action: crack_egg
+  - id: fry
+    duration: 12
+    camera: pan_close
+    action: fry_egg
+  - id: plate
+    duration: 6
+    camera: chef_pov
+    action: plate_and_taste
+  - id: vote
+    duration: 7
+    camera: vote_present
+    action: hold_plate_vote

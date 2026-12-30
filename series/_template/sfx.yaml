@@ -14,9 +14,19 @@ sfx:
   chop: assets/sfx/chop.wav
   sizzle: assets/sfx/sizzle.wav
   boil: assets/sfx/boil.wav
+  bubble: assets/sfx/bubble.wav
+  cook: assets/sfx/cook.wav
   pour: assets/sfx/pour.wav
   plate: assets/sfx/plate.wav
+  fork: assets/sfx/fork.wav
+  napkin: assets/sfx/napkin.wav
   vote: assets/sfx/vote.wav
+  boom: assets/sfx/boom.wav
+
+funny_boom:
+  enabled: true
+  volume: 0.88
+  min_gap: 1.2
 
 keywords:
   chop:

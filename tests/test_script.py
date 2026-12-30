@@ -12,7 +12,11 @@ def test_narration_is_single_paragraph():
     assert "\n" not in text
     assert "garlic butter pasta" in text.lower()
     assert "thirty days" not in text.lower()
+    assert "i'm chef dev" in text.lower()
+    assert "you need pasta, butter, garlic, salt, and parsley." in text.lower()
     assert "cut the garlic" in text.lower()
+    assert "you did it" in text.lower()
+    assert "comment a or b" in text.lower()
     assert 70 <= len(text.split()) <= 170
 
 

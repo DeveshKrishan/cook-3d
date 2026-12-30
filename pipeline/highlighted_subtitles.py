@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 from PIL import Image, ImageDraw, ImageFont
@@ -10,7 +11,30 @@ if TYPE_CHECKING:
 FONT_PATH = "assets/fonts/Montserrat-ExtraBold.ttf"
 HIGHLIGHT_COLOR = "#39FF14"
 TEXT_COLOR = "white"
+# Reference Short keyword colors: yellow for counts/emphasis, green for key nouns,
+# blue/pink for the A/B vote letters.
+KEYWORD_YELLOW = "#FFE14A"
+KEYWORD_GREEN = "#3DFF6A"
+VOTE_A_COLOR = "#4DA3FF"
+VOTE_B_COLOR = "#FF4FA8"
 STROKE_COLOR = "black"
+_TOKEN_RE = re.compile(r"[^a-z0-9/]+")
+NUMBER_WORDS = {
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirty",
+}
+EMPHASIS_WORDS = {"chef", "dev", "vote", "comment", "tomorrow", "winner", "day"}
 STROKE_WIDTH = 10
 LINE_SPACING = 8
 # Extra pixels added between words on top of a normal space, giving the pop
@@ -79,19 +103,62 @@ def _load_font(font_size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
         return ImageFont.load_default()
 
 
+def _clean_token(word: str) -> str:
+    return _TOKEN_RE.sub("", str(word).lower())
+
+
+def _recipe_keyword_tokens(recipe: dict | None) -> set[str]:
+    tokens: set[str] = set()
+    if not recipe:
+        return tokens
+    for item in recipe.get("ingredients") or []:
+        name = item.get("name", "") if isinstance(item, dict) else item
+        tokens.update(_clean_token(part) for part in str(name).split())
+    dish = str(recipe.get("dish") or recipe.get("subject") or "")
+    tokens.update(_clean_token(part) for part in dish.split())
+    vote = recipe.get("vote") or {}
+    for side in ("a", "b"):
+        label = (vote.get(side) or {}).get("label", "")
+        tokens.update(_clean_token(part) for part in str(label).split())
+    tokens.discard("")
+    return tokens
+
+
+def caption_word_color(word_info: dict | str, recipe: dict | None = None) -> str:
+    """Return the resting caption color for one spoken word."""
+    if isinstance(word_info, str):
+        raw = word_info
+    else:
+        raw = str(word_info.get("raw") or word_info.get("word") or "")
+    stripped = raw.strip(".,;:\"'`!?")
+    if stripped in {"A", "B"}:
+        return VOTE_A_COLOR if stripped == "A" else VOTE_B_COLOR
+    token = _clean_token(raw)
+    if not token:
+        return TEXT_COLOR
+    if token.isdigit() or token in NUMBER_WORDS or "/" in token:
+        return KEYWORD_YELLOW
+    if token in _recipe_keyword_tokens(recipe):
+        return KEYWORD_GREEN
+    if token in EMPHASIS_WORDS:
+        return KEYWORD_YELLOW
+    return TEXT_COLOR
+
+
 def segment_words(segment: dict) -> list[dict]:
     """Normalize whisper word timings for a segment."""
     words = segment.get("words") or []
     normalized: list[dict] = []
     for word_info in words:
-        word = word_info.get("word", "").strip().lower()
+        raw = word_info.get("word", "").strip()
+        word = raw.lower()
         if word:
-            normalized.append({**word_info, "word": word})
+            normalized.append({**word_info, "word": word, "raw": raw})
 
     if normalized:
         return normalized
 
-    text_words = segment.get("text", "").strip().lower().split()
+    text_words = segment.get("text", "").strip().split()
     if not text_words:
         return []
 
@@ -99,7 +166,12 @@ def segment_words(segment: dict) -> list[dict]:
     end = float(segment["end"])
     slot = max((end - start) / len(text_words), 0.01)
     return [
-        {"word": word, "start": start + index * slot, "end": start + (index + 1) * slot}
+        {
+            "word": word.lower(),
+            "raw": word,
+            "start": start + index * slot,
+            "end": start + (index + 1) * slot,
+        }
         for index, word in enumerate(text_words)
     ]
 
@@ -154,8 +226,9 @@ def render_highlighted_text(
     highlight_index: int | None,
     font_size: int,
     max_width: int,
+    colors: list[str] | None = None,
 ) -> tuple[Image.Image, tuple[int, int, int, int] | None]:
-    """Render single-line caption text with one highlighted word.
+    """Render single-line caption text with keyword colors and one highlighted word.
 
     Returns:
         A tuple of (rendered image, highlighted_word_bbox).
@@ -193,7 +266,11 @@ def render_highlighted_text(
     for line, line_width, line_height in line_metrics:
         x = max(0, (max_width - line_width) // 2)
         for word in line:
-            color = HIGHLIGHT_COLOR if word_counter == highlight_index else TEXT_COLOR
+            resting = colors[word_counter] if colors and word_counter < len(colors) else TEXT_COLOR
+            if word_counter == highlight_index and resting == TEXT_COLOR:
+                color = HIGHLIGHT_COLOR
+            else:
+                color = resting
             draw.text(
                 (x + SHADOW_OFFSET[0], y + SHADOW_OFFSET[1]),
                 word,
@@ -322,9 +399,9 @@ def create_highlighted_subtitles_clip(
     horizontal_padding: int = 120,
     max_words_per_group: int = 4,
     subtitle_delay: float = 0.0,
+    recipe: dict | None = None,
 ) -> tuple[VideoClip, int]:
-    """Build a subtitle clip that highlights the active spoken word in neon green,
-    with a pop (scale-in) animation on each newly highlighted word.
+    """Build a subtitle clip that colors keywords and pops the active spoken word.
 
     Words are rechunked into groups of `max_words_per_group` (default 4) so
     only a small burst of words is visible at once — the TikTok-style caption
@@ -343,10 +420,13 @@ def create_highlighted_subtitles_clip(
     render_cache: dict[tuple[int, int | None], tuple[Image.Image, tuple[int, int, int, int] | None]] = {}
     for group_index, group in enumerate(word_groups):
         word_text = [_display_word(w["word"]) for w in group]
-        render_cache[(group_index, None)] = render_highlighted_text(word_text, None, font_size, max_text_width)
+        word_colors = [caption_word_color(w, recipe) for w in group]
+        render_cache[(group_index, None)] = render_highlighted_text(
+            word_text, None, font_size, max_text_width, word_colors
+        )
         for highlight_index in range(len(group)):
             render_cache[(group_index, highlight_index)] = render_highlighted_text(
-                word_text, highlight_index, font_size, max_text_width
+                word_text, highlight_index, font_size, max_text_width, word_colors
             )
 
     # Word timing lookup: (group_index, word_index) → (start, end) relative to part_start

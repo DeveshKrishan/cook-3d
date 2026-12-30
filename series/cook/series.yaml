@@ -52,6 +52,8 @@ actions:
   - chop_garlic
   - cook_garlic
   - toss_pasta
+  - crack_egg
+  - fry_egg
   - work_close
   - plate_and_taste
   - hold_result
@@ -67,4 +69,15 @@ bible:
   format: 55-70 second vertical Shorts, 1080x1920, 30 fps
   world: one warm low-poly kitchen, chef dev, readable props
   story: hook, materials, 4-6 visible steps, finished result, A/B vote
-  accuracy: show real cooked-food behavior; verify each cook step online before animating
+  accuracy: show real cooked-food behavior; verify each cook step online before animating. Cutting turns a bigger ingredient into smaller pieces; do not scale the whole piece down while cut pieces scale up.
+  personality: >
+    chef dev is an excited beginner home cook. He talks like a friend in the kitchen:
+    short punchy lines, sensory checks, and a little hype. He always names himself,
+    lists materials the same way, tastes or tests the result, and asks the viewer to
+    pick A or B. Jokes never replace a real cook check.
+    Funny punchlines get a boom hit in the edit.
+  voice_beats:
+    hook: "I'm chef dev. Today we make {subject}."
+    listing: "You need {materials}."
+    check: "If {visible cue}, you did it."
+    vote: "Tomorrow you pick. A, {a}. B, {b}. Comment A or B."
